@@ -1,0 +1,61 @@
+<mat-toolbar>
+    <button mat-icon-button class="example-icon" aria-label="Example icon-button with menu icon" (click)="toggleSidenav()">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <span>My App</span>
+    <span class="example-spacer"></span>
+    <button mat-icon-button class="example-icon favorite-icon" aria-label="Example icon-button with heart icon">
+      <mat-icon>favorite</mat-icon>
+    </button>
+    <button mat-icon-button type="button" >
+        <mat-icon>share</mat-icon>
+      </button>
+  </mat-toolbar>
+  
+  <mat-sidenav-container class="example-container">
+    <mat-sidenav #drawer mode="over" position="start">
+      <p>Conteúdo do menu lateral</p>
+      <button mat-button (click)="drawer.close()">Fechar</button>
+    </mat-sidenav>
+    <div class="card">
+        <div class="card-content">
+          <div class="info-box">
+            <p>Receita mensal</p>
+            <p>R$30,00</p>
+          </div>
+          <div class="divider"></div>
+          <div class="info-box">
+            <p>Despesa mensal</p>
+            <p>R$40,00</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-content">
+          <div class="info-box">
+            <p>Adicionar receita</p>
+            <p>+</p>
+          </div>
+          <div class="divider"></div>
+          <div class="info-box">
+            <p>Adicionar despesa</p>
+            <p>-</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+          <div class="info-box">
+            <p>Contas a pagar</p>
+            <p>R$30,00</p>
+          </div>
+      </div>
+
+      <div class="card">
+        <div class="info-box">
+          <p>Contas a receber</p>
+          <p>R$40,00</p>
+        </div>
+    </div>
+  </mat-sidenav-container>

@@ -1,0 +1,54 @@
+.example-container {
+    height: 100vh;
+  }
+  
+  .example-spacer {
+    flex: 1 1 auto;
+  }
+  
+  mat-sidenav {
+    width: 250px;
+  }
+  
+/* Estilo do card */
+.card {
+    width: 300px; /* Largura do card */
+    padding: 20px; /* Espaçamento interno */
+    border-radius: 12px; /* Bordas arredondadas */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombra */
+    background-color: #fff; /* Fundo branco */
+    display: flex;
+    flex-direction: column;
+    gap: 10px; /* Espaço entre os itens */
+    margin: 20px auto; /* Centraliza o card horizontalmente */
+  }
+  
+  /* Layout das caixas internas */
+  .card-content {
+    display: flex;
+    justify-content: space-between; /* Distribui as divs lateralmente */
+  }
+  
+  /* Estilo das divs internas */
+  .info-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px; /* Espaço entre os parágrafos */
+  }
+  
+  /* Estilo geral do texto */
+  .info-box p {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+  }
+  
+  .divider {
+    width: 1px; /* Largura da linha */
+    background-color: #ccc; /* Cor da linha */
+    height: 100%; /* Altura total do container pai */
+  }
