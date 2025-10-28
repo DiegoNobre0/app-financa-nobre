@@ -1,0 +1,15 @@
+.sidenav-container {
+  height: 100vh;
+}
+
+mat-sidenav {
+  width: 250px;
+}
+
+.spacer {
+  flex: 1 1 auto; // Empurra os itens da toolbar para a direita
+}
+
+.main-content {
+  padding: 20px;
+}

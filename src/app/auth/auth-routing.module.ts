@@ -1,0 +1,28 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { LoginComponent } from './login/login.component';
+import { RegisterComponent } from './register/register.component';
+
+const routes: Routes = [
+  {
+    path: '', // Rota 'pai' (ex: /auth)
+    // Se você tiver um AuthComponent (como layout), coloque aqui.
+    // Se não, podemos redirecionar para o login.
+    redirectTo: 'login', 
+    pathMatch: 'full'
+  },
+  {
+    path: 'login', // Rota /auth/login
+    component: LoginComponent
+  },
+  {
+    path: 'register', // Rota /auth/register
+    component: RegisterComponent
+  }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class AuthRoutingModule { }

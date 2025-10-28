@@ -1,54 +1,170 @@
-.example-container {
-    height: 100vh;
-  }
+/* Estilo para o container de filtro (REQ 3) */
+.filter-container {
+  display: flex;
+  padding: 1rem;
   
-  .example-spacer {
-    flex: 1 1 auto;
-  }
-  
-  mat-sidenav {
-    width: 250px;
-  }
-  
-/* Estilo do card */
-.card {
-    width: 300px; /* Largura do card */
-    padding: 20px; /* Espaçamento interno */
-    border-radius: 12px; /* Bordas arredondadas */
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombra */
-    background-color: #fff; /* Fundo branco */
+  form {
     display: flex;
-    flex-direction: column;
-    gap: 10px; /* Espaço entre os itens */
-    margin: 20px auto; /* Centraliza o card horizontalmente */
-  }
-  
-  /* Layout das caixas internas */
-  .card-content {
-    display: flex;
-    justify-content: space-between; /* Distribui as divs lateralmente */
-  }
-  
-  /* Estilo das divs internas */
-  .info-box {
-    display: flex;
-    flex-direction: column;
+    flex-wrap: wrap; // 1. Permite que os campos quebrem a linha
+    gap: 1rem;
     align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 5px; /* Espaço entre os parágrafos */
   }
+
+  mat-form-field {
+    width: 200px;
+  }
+}
+
+/* Containers dos Cards */
+.summary-cards,
+.action-cards,
+.pending-cards,
+.future-cards { // 2. Adicionei .future-cards
+  display: flex;
+  flex-wrap: wrap; // 3. Permite que os cards quebrem a linha
+  gap: 1rem;
+  padding: 0 1rem 1rem 1rem;
+}
+
+mat-card {
+  flex-grow: 1; // 4. Faz os cards crescerem para preencher o espaço
+  flex-basis: 250px; // 5. Define um tamanho base
+}
+
+/* 6. Media Query para Mobile (REQ 4) */
+@media (max-width: 768px) {
   
-  /* Estilo geral do texto */
-  .info-box p {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 500;
-    color: #333;
+  .filter-container {
+    mat-form-field {
+      width: 100%; // Filtros ocupam a largura total
+    }
+    button {
+      width: 100%;
+    }
   }
+
+  mat-card {
+    flex-basis: 100%; // Cards ocupam a largura total
+  }
+}
+
+/* 1. Estilo para o Skeleton Loader (Req 1) */
+@keyframes skeleton-glow {
+  0% { background-color: rgba(0, 0, 0, 0.08); }
+  50% { background-color: rgba(0, 0, 0, 0.15); }
+  100% { background-color: rgba(0, 0, 0, 0.08); }
+}
+
+.skeleton-card {
+  flex-grow: 1;
+  flex-basis: 250px;
+  height: 120px; // Altura base do seu MatCard
+  border-radius: 4px;
+  animation: skeleton-glow 1.5s ease-in-out infinite;
+}
+
+/* 2. Estilo para as Novas Listas (Req 3) */
+.lists-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+
+  .list-section {
+    flex-grow: 1;
+    flex-basis: 300px;
+    
+    h3 {
+      border-bottom: 2px solid #EEE;
+      padding-bottom: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 4px;
+      border-bottom: 1px solid #F4F4F4;
+
+      .item-desc {
+        font-size: 0.9em;
+        color: #333;
+      }
+      .item-valor {
+        font-weight: bold;
+      }
+    }
+  }
+}
+
+/* 3. Garante que a tabela use 100% da largura */
+.table-container {
+  width: 100%;
+  overflow-x: auto; // Para mobile
+}
+
+/* 4. Estilo para Receita/Despesa na tabela */
+td.receita {
+  color: green;
+  font-weight: 500;
+}
+td.despesa {
+  color: red;
+  font-weight: 500;
+}
+
+/* ... (Seus estilos de .filter-container, .summary-cards, .lists-container, etc.) ... */
+
+/* 1. ESTILO PARA O CONTAINER DO GRÁFICO */
+.chart-container {
+  padding: 0 1rem 1rem 1rem; // Espaçamento igual aos outros cards
   
-  .divider {
-    width: 1px; /* Largura da linha */
-    background-color: #ccc; /* Cor da linha */
-    height: 100%; /* Altura total do container pai */
+  mat-card {
+    // Garante que o card ocupe a largura, mas o gráfico se ajuste
+    width: 100%; 
   }
+
+  canvas {
+    max-height: 350px; // Limita a altura do gráfico
+  }
+}
+
+/* 2. AJUSTE PARA MOBILE (Opcional, mas recomendado) */
+@media (max-width: 768px) {
+  /* ... (seus outros estilos mobile) ... */
+
+  .chart-container {
+    canvas {
+      max-height: 300px; 
+    }
+  }
+}
+
+/* ... (Seus outros estilos) ... */
+
+/* Container geral para os gráficos */
+.charts-wrapper {
+  display: flex;
+  flex-wrap: wrap; // Quebra a linha em telas menores
+  gap: 1rem;
+  padding: 0 1rem 1rem 1rem;
+}
+
+/* Ajusta cada container de gráfico individual */
+.chart-container {
+  flex: 1 1 400px; // Faz com que cada gráfico tente ocupar ~400px, crescendo se houver espaço
+
+  mat-card {
+    width: 100%; 
+  }
+
+  canvas {
+    max-height: 350px; 
+  }
+}
+
+/* ... (Media Query Mobile) ... */
+@media (max-width: 900px) { // Ponto de quebra onde os gráficos ficam um embaixo do outro
+  .chart-container {
+    flex-basis: 100%; // Ocupa toda a largura
+  }
+}

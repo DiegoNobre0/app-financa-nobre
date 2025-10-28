@@ -1,16 +1,355 @@
-import { Component, ViewChild } from '@angular/core';
-import { MatSidenav } from '@angular/material/sidenav';
+import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { Conta, ContaService } from './conta.service';
+import { MatDialog } from '@angular/material/dialog';
+import { DialogContaFormComponent } from './dialog-conta-form/dialog-conta-form.component';
+import { ChartConfiguration, ChartData } from 'chart.js'; // Import do Chart.js
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import { Observable } from 'rxjs'; // Importar Observable
 
 @Component({
-  selector: 'app-home',
-  templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss']
+ selector: 'app-home',
+ templateUrl: './home.component.html',
+ styleUrls: ['./home.component.scss']
 })
-export class HomeComponent {
-  @ViewChild('drawer') drawer!: MatSidenav; // Referência ao MatSidenav
+export class HomeComponent implements OnInit, AfterViewInit {
 
-  toggleSidenav() {
-    console.log('Toggle chamado'); // Debug para verificar se está funcionando
-    this.drawer.toggle();
+ // --- Variáveis do Gráfico de Pizza ---
+ public pieChartOptions: ChartConfiguration['options'] = {
+   responsive: true,
+   plugins: {
+     legend: { display: true, position: 'top' },
+   },
+ };
+ public pieChartData: ChartData<'doughnut'> = {
+   labels: ['Carregando...'],
+   datasets: [{ data: [1] }]
+ };
+ // ---------------------------
+
+ // --- Variáveis do Gráfico de Barras ---
+ public barChartOptions: ChartConfiguration['options'] = {
+   responsive: true,
+   scales: { x: {}, y: { min: 0 } },
+   plugins: {
+     legend: { display: true, position: 'top' },
+   }
+ };
+ public barChartData: ChartData<'bar'> = {
+   labels: ['Carregando...'],
+   datasets: [
+     { data: [], label: 'Receitas Pagas', backgroundColor: 'rgba(75, 192, 192, 0.8)' },
+     { data: [], label: 'Despesas Pagas', backgroundColor: 'rgba(255, 99, 132, 0.8)' }
+   ]
+ };
+ public lineChartOptions: ChartConfiguration['options'] = {
+    responsive: true,
+    scales: { x: {}, y: {} }, // Eixo Y pode ser negativo
+    plugins: { legend: { display: false } } // Legenda simples
+  };
+  public lineChartData: ChartData<'line'> = {
+    labels: [],
+    datasets: [{ 
+      data: [], 
+      label: 'Saldo Acumulado', 
+      fill: 'origin', // Preenche a área abaixo da linha
+      borderColor: 'rgb(54, 162, 235)',
+      backgroundColor: 'rgba(54, 162, 235, 0.3)',
+      tension: 0.1 // Curva suave
+    }]
+  };
+ // ---------------------------------
+
+ // --- Propriedades do Dashboard ---
+ receitaMensal: number = 0;
+ despesaMensal: number = 0;
+ contasAPagar: number = 0;
+ contasAReceber: number = 0;
+ recebimentoProximoMes: number = 0;
+ custoProximoMes: number = 0;
+ isLoading: boolean = true;
+ 
+ // --- Propriedades do Filtro ---
+ filterForm!: FormGroup;
+ todasAsContas: Conta[] = [];
+
+ // --- Propriedades das Listas ---
+ contasAPagarNoPeriodo: Conta[] = [];
+ contasAReceberNoPeriodo: Conta[] = [];
+ contasPagasNoPeriodo: Conta[] = [];
+
+ // --- Propriedades da Tabela ---
+ displayedColumns: string[] = ['dataRegistro', 'descricao', 'valor', 'categoria', 'pagamento', 'acoes'];
+ dataSource = new MatTableDataSource<Conta>([]);
+
+ @ViewChild(MatPaginator) paginator!: MatPaginator;
+ @ViewChild(MatSort) sort!: MatSort;
+
+ constructor(
+   private contaService: ContaService,
+   private dialog: MatDialog,
+   private fb: FormBuilder
+ ) { }
+
+ ngOnInit(): void {
+   const hoje = new Date();
+   const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+   const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+
+   this.filterForm = this.fb.group({
+     startDate: [primeiroDia],
+     endDate: [ultimoDia]
+   });
+
+   this.fetchTodasContas();
+ }
+
+ ngAfterViewInit() {
+   this.dataSource.paginator = this.paginator;
+   this.dataSource.sort = this.sort;
+ }
+
+ fetchTodasContas(): void {
+   this.isLoading = true;
+   this.contaService.getContas().subscribe(contasRecebidas => {
+     this.todasAsContas = contasRecebidas;
+     this.calcularDashboard();
+     this.fetchSaldoEvolucao();
+     this.isLoading = false;
+   });
+ }
+fetchSaldoEvolucao(): void {
+    const { startDate, endDate } = this.filterForm.value; // Pega datas do filtro
+    this.contaService.getSaldoEvolucao(startDate, endDate).subscribe(saldoPontos => {
+       this.atualizarGraficoLinha(saldoPontos);
+    });
+  }
+
+  atualizarGraficoLinha(saldoPontos: { data: string, saldo: number }[]): void {
+    if (!saldoPontos || saldoPontos.length === 0) {
+      this.lineChartData = { labels: ['Sem dados'], datasets: [{ data: [], label: 'Saldo' }] };
+      return;
+    }
+    
+    // Formata as datas para exibição (DD/MM)
+    const labels = saldoPontos.map(p => {
+        const date = new Date(p.data + 'T00:00:00'); // Adiciona T00 para evitar problemas de timezone
+        return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    });
+    const data = saldoPontos.map(p => p.saldo);
+
+    this.lineChartData = {
+      labels: labels,
+      datasets: [{ 
+        data: data, 
+        label: 'Saldo Acumulado', 
+        fill: 'origin', 
+        borderColor: 'rgb(54, 162, 235)',
+        backgroundColor: 'rgba(54, 162, 235, 0.3)',
+        tension: 0.1 
+      }]
+    };
+  }
+ calcularDashboard(): void {
+   this.isLoading = true;
+
+   const { startDate, endDate } = this.filterForm.value;
+   const dataInicio = new Date(startDate.setHours(0, 0, 0, 0));
+   const dataFim = new Date(endDate.setHours(23, 59, 59, 999));
+   
+   // Zera cálculos
+   this.receitaMensal = 0;
+   this.despesaMensal = 0;
+   this.contasAPagar = 0;
+   this.contasAReceber = 0;
+   this.recebimentoProximoMes = 0;
+   this.custoProximoMes = 0;
+   
+   // Limpa arrays
+   const arrayContasTabela: Conta[] = [];
+   this.contasAPagarNoPeriodo = [];
+   this.contasAReceberNoPeriodo = [];
+   this.contasPagasNoPeriodo = [];
+   const gastosPorCategoria = new Map<string, number>();
+   const fluxoPorMes: { [key: string]: { receitas: number; despesas: number } } = {};
+
+   const hoje = new Date();
+   const proximoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1);
+   const mesSeguinte = new Date(hoje.getFullYear(), hoje.getMonth() + 2, 0);
+
+   for (const conta of this.todasAsContas) {
+     const dataConta = new Date(conta.dataRegistro);
+     const noPeriodo = (dataConta >= dataInicio && dataConta <= dataFim);
+     
+     if (noPeriodo) {
+       arrayContasTabela.push(conta);
+
+       if (conta.tipoCadastro === 'INCOME') {
+         if (conta.pagamento) {
+           this.receitaMensal += conta.valor;
+           this.contasPagasNoPeriodo.push(conta);
+         } else {
+           this.contasAReceber += conta.valor;
+           this.contasAReceberNoPeriodo.push(conta);
+         }
+       } else if (conta.tipoCadastro === 'EXPENSE') {
+         if (conta.pagamento) {
+           this.despesaMensal += conta.valor;
+           this.contasPagasNoPeriodo.push(conta);
+           const categoria = conta.categoria || 'Outros';
+           const valorAtual = gastosPorCategoria.get(categoria) || 0;
+           gastosPorCategoria.set(categoria, valorAtual + conta.valor);
+         } else {
+           this.contasAPagar += conta.valor;
+           this.contasAPagarNoPeriodo.push(conta);
+         }
+       }
+       // Alimenta gráfico de barras (apenas pagos no período)
+       if (conta.pagamento) {
+          const mesAno = `${dataConta.getFullYear()}-${(dataConta.getMonth() + 1).toString().padStart(2, '0')}`;
+          if (!fluxoPorMes[mesAno]) {
+            fluxoPorMes[mesAno] = { receitas: 0, despesas: 0 };
+          }
+          if (conta.tipoCadastro === 'INCOME') {
+            fluxoPorMes[mesAno].receitas += conta.valor;
+          } else if (conta.tipoCadastro === 'EXPENSE') {
+            fluxoPorMes[mesAno].despesas += conta.valor;
+          }
+        }
+     } // Fim if(noPeriodo)
+
+     // Lógica Próximos Meses
+     const noProximoMes = (dataConta >= proximoMes && dataConta <= mesSeguinte);
+     if (noProximoMes && !conta.pagamento) {
+       if (conta.tipoCadastro === 'INCOME') {
+         this.recebimentoProximoMes += conta.valor;
+       } else if (conta.tipoCadastro === 'EXPENSE') {
+         this.custoProximoMes += conta.valor;
+       }
+     }
+   } // Fim For Loop
+   
+   // Atualiza Tabela
+   this.dataSource.data = arrayContasTabela;
+   if (this.dataSource.paginator) { this.dataSource.paginator.firstPage(); }
+   this.dataSource.sort = this.sort;
+
+   // Atualiza Gráficos
+   this.atualizarGraficoPizza(gastosPorCategoria);
+   this.atualizarGraficoBarras(fluxoPorMes);
+
+   this.isLoading = false;
+ }
+
+ atualizarGraficoPizza(gastosPorCategoria: Map<string, number>): void {
+   if (gastosPorCategoria.size === 0) {
+     this.pieChartData = {
+       labels: ['Nenhuma despesa paga no período'],
+       datasets: [{ data: [1], backgroundColor: ['#DDD'] }]
+     };
+     return;
+   }
+   this.pieChartData = {
+     labels: Array.from(gastosPorCategoria.keys()),
+     datasets: [{
+       data: Array.from(gastosPorCategoria.values()),
+       backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'],
+     }]
+   };
+ }
+
+ atualizarGraficoBarras(fluxoPorMes: { [key: string]: { receitas: number; despesas: number } }): void {
+   const mesesOrdenados = Object.keys(fluxoPorMes).sort();
+
+   if (mesesOrdenados.length === 0) {
+     this.barChartData = {
+       labels: ['Nenhum dado no período'],
+       datasets: [
+         { data: [], label: 'Receitas Pagas' }, { data: [], label: 'Despesas Pagas' }
+       ]};
+     return;
+   }
+   const labelsFormatados = mesesOrdenados.map(mesAno => {
+     const [ano, mes] = mesAno.split('-');
+     const dataLabel = new Date(parseInt(ano), parseInt(mes) - 1, 1);
+     return dataLabel.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+   });
+   this.barChartData = {
+     labels: labelsFormatados,
+     datasets: [
+       { 
+         data: mesesOrdenados.map(mes => fluxoPorMes[mes].receitas), 
+         label: 'Receitas Pagas', backgroundColor: 'rgba(75, 192, 192, 0.8)' 
+       },
+       { 
+         data: mesesOrdenados.map(mes => fluxoPorMes[mes].despesas), 
+         label: 'Despesas Pagas', backgroundColor: 'rgba(255, 99, 132, 0.8)'
+       }
+     ]
+   };
+ }
+
+ // --- Métodos de Ação ---
+ abrirModalReceita(): void { this.abrirFormularioConta('INCOME'); }
+ abrirModalDespesa(): void { this.abrirFormularioConta('EXPENSE'); }
+
+ abrirFormularioConta(tipo: 'INCOME' | 'EXPENSE', conta?: Conta): void {
+   const dialogRef = this.dialog.open(DialogContaFormComponent, {
+     width: '450px',
+     data: { tipoCadastro: tipo, conta: conta }
+   });
+   dialogRef.afterClosed().subscribe(result => {
+     if (result === 'success') { this.fetchTodasContas(); }
+   });
+ }
+
+ deletarConta(conta: Conta): void {
+    let servicoChamado: Observable<any>;
+    let mensagemConfirmacao: string;
+
+    if (conta.isParcelado && conta.idCompra) {
+      mensagemConfirmacao = `Esta é uma conta parcelada (${conta.parcelaAtual}/${conta.parcelasTotal}). Deseja deletar TODAS as parcelas desta compra?`;
+      servicoChamado = this.contaService.deleteParcelamento(conta.id);
+    } else {
+      mensagemConfirmacao = `Tem certeza que deseja deletar "${conta.descricao}"?`;
+      servicoChamado = this.contaService.deleteConta(conta.id);
+    }
+
+    if (confirm(mensagemConfirmacao)) {
+      servicoChamado.subscribe({
+        next: (response) => {
+          alert(response?.message || 'Operação realizada com sucesso!');
+          this.fetchTodasContas();
+        },
+        error: (err) => {
+          alert('Erro ao deletar.');
+          console.error(err);
+        }
+      });
+    }
+  }
+
+ editarConta(conta: Conta): void {
+   this.abrirFormularioConta(conta.tipoCadastro, conta);
+ }
+
+ togglePagamentoConta(conta: Conta): void {
+    this.isLoading = true; 
+    this.contaService.togglePagamento(conta.id).subscribe({
+      next: (contaAtualizada) => {
+        const index = this.todasAsContas.findIndex(c => c.id === conta.id);
+        if (index !== -1) {
+          this.todasAsContas[index] = contaAtualizada;
+        }
+        this.calcularDashboard(); 
+      },
+      error: (err) => {
+        alert('Erro ao atualizar o status de pagamento.');
+        console.error(err);
+        this.isLoading = false;
+      }
+    });
   }
 }

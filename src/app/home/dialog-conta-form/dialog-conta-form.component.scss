@@ -1,0 +1,19 @@
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.checkbox-group {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+
+.error-message {
+  color: red; // ou theme.warn
+  padding: 10px 0;
+}

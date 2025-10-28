@@ -1,0 +1,64 @@
+<h1 mat-dialog-title>{{ tituloModal }}</h1>
+
+<div mat-dialog-content>
+  <form [formGroup]="contaForm">
+    
+    <mat-form-field appearance="fill">
+      <mat-label>Descrição</mat-label>
+      <input matInput formControlName="descricao" placeholder="Ex: Salário, Aluguel">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Valor</mat-label>
+      <input matInput type="number" formControlName="valor" placeholder="R$ 0,00">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Data</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="dataRegistro">
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Categoria</mat-label>
+      <mat-select formControlName="categoria">
+        <mat-option value="Outros">Outros</mat-option>
+        <mat-option value="Salário">Salário</mat-option>
+        <mat-option value="Alimentação">Alimentação</mat-option>
+        <mat-option value="Transporte">Transporte</mat-option>
+        <mat-option value="Moradia">Moradia</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+<div class="checkbox-group">
+      <mat-checkbox formControlName="pagamento">
+        {{ tipoCadastro === 'INCOME' ? 'Já recebido?' : 'Já foi pago?' }}
+      </mat-checkbox>  
+      
+      <mat-checkbox formControlName="isParcelado">
+        Parcelado?
+      </mat-checkbox>
+    </div>
+
+    <mat-form-field appearance="fill" *ngIf="contaForm.get('isParcelado')?.value">
+      <mat-label>Total de Parcelas</mat-label>
+      <input matInput type="number" formControlName="parcelasTotal">
+    </mat-form-field>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+  </form>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="isLoading">Cancelar</button>
+  <button mat-raised-button 
+          color="primary" 
+          (click)="onSubmit()" 
+          [disabled]="contaForm.invalid || isLoading">
+    {{ isLoading ? 'Salvando...' : 'Salvar' }}
+  </button>
+</div>
