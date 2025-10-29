@@ -9,7 +9,7 @@ import { catchError, map } from 'rxjs/operators'; // 3. Importe operadores
 })
 export class AuthService {
 
-  private apiUrl = 'https://backend-finan-a.vercel.app/';
+  private apiUrl = 'https://backend-finan-a.vercel.app';
   private tokenKey = 'financa_token';
 
   // 4. Injete o HttpClient

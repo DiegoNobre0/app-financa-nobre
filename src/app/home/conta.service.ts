@@ -31,8 +31,8 @@ interface SaldoPonto {
   providedIn: 'root'
 })
 export class ContaService {
-  private apiUrl = 'https://backend-finan-a.vercel.app/';
-
+  private apiUrl = 'https://backend-finan-a.vercel.app';
+ //private URL_LOCAL = 'http://localhost:3333'
   constructor(private http: HttpClient) { } // 4. Injete
 
   getContas(): Observable<Conta[]> {
