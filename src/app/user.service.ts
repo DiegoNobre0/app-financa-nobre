@@ -16,8 +16,8 @@ export interface UserProfile {
   providedIn: 'root'
 })
 export class UserService {
-  // private apiUrl = 'https://backend-finan-a.vercel.app';
-  private apiUrl = 'http://localhost:3333'; 
+  private apiUrl = 'https://backend-finan-a.vercel.app';
+  //private apiUrl = 'http://localhost:3333'; 
   
   // Cache simples para os dados do usuário
   private currentUserSubject = new BehaviorSubject<UserProfile | null>(null);
