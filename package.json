@@ -1,12 +1,11 @@
 {
   "name": "app-financa-nobre",
   "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+   "scripts": {            
+    "build": "tsc && prisma generate && next build",        
+    "start": "node dist/server.js",  
+    "dev": "tsx watch src/server.ts",
+    "postinstall": "prisma generate"        
   },
   "private": true,
   "dependencies": {
