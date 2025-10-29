@@ -46,36 +46,48 @@ export class DialogContaFormComponent implements OnInit {
     }
   }
 
-  ngOnInit(): void {
-    this.contaForm = this.fb.group({
-      descricao: ['', [Validators.required]],
-      valor: [null, [Validators.required, Validators.min(0.01)]],
-      dataRegistro: [new Date(), [Validators.required]],
-      categoria: ['Outros', [Validators.required]],
-      pagamento: [true], 
-      isParcelado: [false], 
-      parcelasTotal: [{ value: null, disabled: true }] 
-    });
+ngOnInit(): void {
+    this.contaForm = this.fb.group({
+      descricao: ['', [Validators.required]],
+      valor: [null, [Validators.required, Validators.min(0.01)]],
+      dataRegistro: [new Date(), [Validators.required]],
+      categoria: ['Outros', [Validators.required]],
+      pagamento: [true],
+      isParcelado: [false],
+      // Inicializa desabilitado
+      parcelasTotal: [{ value: null, disabled: true }] 
+    });
 
-    if (this.isEditing && this.data.conta) {
-      // Preenche o formulário
-      this.contaForm.patchValue(this.data.conta);
-      
-      // --- AJUSTE AQUI ---
-      // 1. Removemos o IF que desabilitava campos para parcelas.
-      // Agora, TODOS os campos são editáveis (exceto isParcelado/parcelasTotal)
-      
-      // Mantém a desabilitação SÓ para os controles de parcelamento GERAL
-      this.contaForm.get('isParcelado')?.disable();
-      this.contaForm.get('parcelasTotal')?.disable();
+    // --- LÓGICA DE EDIÇÃO (sem mudança) ---
+    if (this.isEditing && this.data.conta) {
+      this.contaForm.patchValue(this.data.conta);
+      // Mantém desabilitado na edição
+      this.contaForm.get('isParcelado')?.disable();
+      this.contaForm.get('parcelasTotal')?.disable();
 
-    } else {
-      // Lógica do checkbox de parcelas (só para criação)
-      this.contaForm.get('isParcelado')?.valueChanges.subscribe(isParcelado => {
-        // ... (código para habilitar/desabilitar parcelasTotal)
-      });
-    }
-  }
+    } else {
+      // --- LÓGICA DE CRIAÇÃO (COM CÓDIGO RESTAURADO) ---
+      // Escuta as mudanças no checkbox 'isParcelado'
+      this.contaForm.get('isParcelado')?.valueChanges.subscribe(isParcelado => {
+        
+        const parcelasControl = this.contaForm.get('parcelasTotal'); // Pega o controle do input
+
+        if (isParcelado) {
+          // Se marcou "Parcelado?": Habilita o campo e adiciona validadores
+          parcelasControl?.enable(); 
+          parcelasControl?.setValidators([Validators.required, Validators.min(2)]); 
+        } else {
+          // Se desmarcou "Parcelado?": Desabilita, limpa validadores e valor
+          parcelasControl?.disable();
+          parcelasControl?.clearValidators();
+          parcelasControl?.setValue(null); // Limpa o valor digitado
+        }
+        // Atualiza o estado de validação do controle
+        parcelasControl?.updateValueAndValidity(); 
+      });
+      // --- FIM DO CÓDIGO RESTAURADO ---
+    }
+}
 
   // --- onSubmit AJUSTADO ---
   onSubmit(): void {

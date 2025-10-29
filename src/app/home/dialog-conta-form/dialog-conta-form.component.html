@@ -1,64 +1,92 @@
 <h1 mat-dialog-title>{{ tituloModal }}</h1>
 
-<div mat-dialog-content>
-  <form [formGroup]="contaForm">
+<div mat-dialog-content class="dialog-content"> <form [formGroup]="contaForm">
     
-    <mat-form-field appearance="fill">
+    <mat-form-field appearance="outline" class="full-width">
       <mat-label>Descrição</mat-label>
-      <input matInput formControlName="descricao" placeholder="Ex: Salário, Aluguel">
+      <input matInput formControlName="descricao" placeholder="Ex: Salário, Aluguel" required>
+      <mat-icon matSuffix>description</mat-icon>
+      <mat-error *ngIf="contaForm.get('descricao')?.hasError('required') && contaForm.get('descricao')?.touched">
+          Descrição é obrigatória
+      </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="fill">
+    <mat-form-field appearance="outline" class="full-width">
       <mat-label>Valor</mat-label>
-      <input matInput type="number" formControlName="valor" placeholder="R$ 0,00">
+      <input matInput type="number" formControlName="valor" placeholder="R$ 0,00" required>
+      <mat-icon matSuffix>attach_money</mat-icon>
+       <mat-error *ngIf="contaForm.get('valor')?.hasError('required') && contaForm.get('valor')?.touched">
+          Valor é obrigatório
+      </mat-error>
+       <mat-error *ngIf="contaForm.get('valor')?.hasError('min') && contaForm.get('valor')?.touched">
+          Valor deve ser positivo
+      </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="fill">
+    <mat-form-field appearance="outline" class="full-width">
       <mat-label>Data</mat-label>
-      <input matInput [matDatepicker]="picker" formControlName="dataRegistro">
+      <input matInput [matDatepicker]="picker" formControlName="dataRegistro" required>
       <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
       <mat-datepicker #picker></mat-datepicker>
+       <mat-error *ngIf="contaForm.get('dataRegistro')?.hasError('required') && contaForm.get('dataRegistro')?.touched">
+          Data é obrigatória
+      </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="fill">
+    <mat-form-field appearance="outline" class="full-width">
       <mat-label>Categoria</mat-label>
-      <mat-select formControlName="categoria">
+      <mat-select formControlName="categoria" required>
         <mat-option value="Outros">Outros</mat-option>
         <mat-option value="Salário">Salário</mat-option>
         <mat-option value="Alimentação">Alimentação</mat-option>
         <mat-option value="Transporte">Transporte</mat-option>
         <mat-option value="Moradia">Moradia</mat-option>
-      </mat-select>
+        </mat-select>
+      <mat-icon matSuffix>category</mat-icon>
+       <mat-error *ngIf="contaForm.get('categoria')?.hasError('required') && contaForm.get('categoria')?.touched">
+          Categoria é obrigatória
+      </mat-error>
     </mat-form-field>
 
-<div class="checkbox-group">
+    <div class="checkbox-group">
       <mat-checkbox formControlName="pagamento">
-        {{ tipoCadastro === 'INCOME' ? 'Já recebido?' : 'Já foi pago?' }}
-      </mat-checkbox>  
-      
-      <mat-checkbox formControlName="isParcelado">
-        Parcelado?
+        {{ tipoCadastro === 'INCOME' ? 'Recebido?' : 'Pago?' }}
+      </mat-checkbox>
+      <mat-checkbox formControlName="isParcelado" [disabled]="isEditing"> Parcelado?
       </mat-checkbox>
     </div>
 
-    <mat-form-field appearance="fill" *ngIf="contaForm.get('isParcelado')?.value">
-      <mat-label>Total de Parcelas</mat-label>
-      <input matInput type="number" formControlName="parcelasTotal">
-    </mat-form-field>
+    <div *ngIf="contaForm.get('isParcelado')?.value">
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Total de Parcelas</mat-label>
+            <input matInput type="number" formControlName="parcelasTotal" required>
+            <mat-icon matSuffix>payments</mat-icon>
+             <mat-error *ngIf="contaForm.get('parcelasTotal')?.hasError('required') && contaForm.get('parcelasTotal')?.touched">
+                Total de parcelas é obrigatório
+            </mat-error>
+             <mat-error *ngIf="contaForm.get('parcelasTotal')?.hasError('min') && contaForm.get('parcelasTotal')?.touched">
+                Mínimo de 2 parcelas
+            </mat-error>
+        </mat-form-field>
+    </div>
+
 
     <div *ngIf="errorMessage" class="error-message">
-      {{ errorMessage }}
+       <mat-icon>warning</mat-icon>
+       <span>{{ errorMessage }}</span>
     </div>
 
   </form>
 </div>
 
 <div mat-dialog-actions align="end">
-  <button mat-button (click)="onCancel()" [disabled]="isLoading">Cancelar</button>
-  <button mat-raised-button 
-          color="primary" 
-          (click)="onSubmit()" 
+  <button mat-button (click)="onCancel()" [disabled]="isLoading">
+      <mat-icon>cancel</mat-icon> Cancelar
+  </button>
+  <button mat-raised-button
+          color="primary"
+          (click)="onSubmit()"
           [disabled]="contaForm.invalid || isLoading">
-    {{ isLoading ? 'Salvando...' : 'Salvar' }}
+    <mat-icon>save</mat-icon> {{ isLoading ? 'Salvando...' : 'Salvar' }}
   </button>
 </div>

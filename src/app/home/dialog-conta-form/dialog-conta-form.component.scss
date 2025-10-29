@@ -1,19 +1,62 @@
-form {
-  display: flex;
-  flex-direction: column;
+/* src/app/home/dialog-conta-form/dialog-conta-form.component.scss */
+
+// Título do Dialog
+h1[mat-dialog-title] {
+  text-align: center;
+  font-weight: 600; // Montserrat SemiBold
+  color: var(--mat-mdc-theme-primary); // Cor primária
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+  margin-bottom: 20px;
 }
 
-mat-form-field {
-  width: 100%;
+// Conteúdo e Formulário
+.dialog-content { // Classe adicionada ao div[mat-dialog-content]
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px; // Espaçamento entre os campos
+  }
 }
 
+.full-width { width: 100%; }
+
+// Grupo de Checkboxes
 .checkbox-group {
   display: flex;
-  justify-content: space-between;
-  margin: 10px 0;
+  justify-content: space-around; // Espaça igualmente
+  align-items: center;
+  padding: 8px 0; // Adiciona espaço vertical
+  margin-top: 8px;
+  margin-bottom: 8px; // Garante espaço antes/depois
 }
 
+// Mensagem de Erro (copiada/adaptada do profile.scss)
 .error-message {
-  color: red; // ou theme.warn
-  padding: 10px 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: var(--mat-mdc-theme-warn); // Cor Terracota
+  background-color: rgba(217, 91, 67, 0.1); // Fundo levemente avermelhado
+  border: 1px solid var(--mat-mdc-theme-warn);
+  border-radius: 4px; padding: 10px; margin-top: 8px; font-size: 0.9em;
+  mat-icon { font-size: 18px; height: 18px; width: 18px; }
+}
+
+// Ações (Botões)
+div[mat-dialog-actions] {
+  padding: 16px 24px; // Adiciona padding às ações
+  border-top: 1px solid rgba(0,0,0,0.1); // Linha divisória
+  margin-top: 24px; // Espaço acima dos botões
+
+  button {
+    padding: 8px 16px; // Aumenta o padding dos botões
+    mat-icon { margin-right: 8px; } // Espaço entre ícone e texto
+  }
+  button[mat-button] { // Estilo do botão Cancelar
+      color: rgba(0,0,0,0.7);
+  }
+}
+
+// Ajuste Inputs Outline (igual login/register)
+mat-form-field.mat-mdc-form-field {
+  mat-icon { color: rgba(0, 0, 0, 0.54); }
 }
