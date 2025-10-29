@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Conta, ContaService } from '../conta.service'; // Nosso serviço
 import { Observable } from 'rxjs';
+import { NotificationService } from 'src/app/shared/notification.service';
 
 // Interface para os dados injetados
 export interface DialogData {
@@ -31,7 +32,8 @@ export class DialogContaFormComponent implements OnInit {
     private fb: FormBuilder,
     private contaService: ContaService,
     public dialogRef: MatDialogRef<DialogContaFormComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: DialogData
+    @Inject(MAT_DIALOG_DATA) public data: DialogData,
+      private notificationService: NotificationService
   ) {
     this.tipoCadastro = data.tipoCadastro;
     
@@ -129,14 +131,21 @@ ngOnInit(): void {
     }
 
     // Executa o serviço escolhido
-    servicoChamado.subscribe({
-      next: (response : any) => {
-        const successMessage = typeof response?.message === 'string' ? response.message : 'Operação realizada com sucesso!';
-        alert(successMessage); 
-        this.handleSuccess();
-      },
-      error: (err: any) => this.handleError(err)
-    });
+   servicoChamado.subscribe({
+      next: (response : any) => {
+        // 3. SUBSTITUA alert() por showSuccess()
+        const successMessage = typeof response?.message === 'string' 
+            ? response.message 
+            : (this.isEditing ? 'Conta atualizada com sucesso!' : 'Conta criada com sucesso!');
+        this.notificationService.showSuccess(successMessage); 
+        this.handleSuccess();
+      },
+      error: (err: any) => {
+        // 4. (Opcional) Use showError() para erros específicos
+        this.notificationService.showError('Falha ao salvar a conta.'); 
+        this.handleError(err); // Mantém o log e a msg no formulário
+      }
+    });
   }
 
   // Funções de helper (sem mudança)

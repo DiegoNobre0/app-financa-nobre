@@ -28,7 +28,8 @@ import { MatSortModule } from '@angular/material/sort';
 import { NgChartsModule } from 'ng2-charts';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'; 
 import { ProfileComponent } from './profile/profile.component';
-
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { ConfirmDialogComponent } from './shared/confirm-dialog/confirm-dialog.component';
 // --- LOCALE PT-BR PARA DATAS ---
 import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
@@ -52,7 +53,8 @@ export const MY_DATE_FORMATS = {
     AppComponent,
     HomeComponent,
     DialogContaFormComponent,
-    ProfileComponent
+    ProfileComponent,
+    ConfirmDialogComponent
   ],
   imports: [
     BrowserModule,
@@ -79,7 +81,9 @@ export const MY_DATE_FORMATS = {
     MatPaginatorModule,
     MatSortModule,
     NgChartsModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatSnackBarModule,
+    
   ],
   providers: [
     { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { hasBackdrop: true } },

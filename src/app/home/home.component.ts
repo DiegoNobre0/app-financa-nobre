@@ -8,6 +8,8 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { Observable } from 'rxjs'; // Importar Observable
+import { NotificationService } from '../shared/notification.service';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
  selector: 'app-home',
@@ -90,7 +92,8 @@ export class HomeComponent implements OnInit, AfterViewInit {
  constructor(
    private contaService: ContaService,
    private dialog: MatDialog,
-   private fb: FormBuilder
+   private fb: FormBuilder,
+   private notificationService: NotificationService // 2. Injete
  ) { }
 
  ngOnInit(): void {
@@ -305,50 +308,75 @@ fetchSaldoEvolucao(): void {
    });
  }
 
- deletarConta(conta: Conta): void {
+deletarConta(conta: Conta): void {
+    
     let servicoChamado: Observable<any>;
-    let mensagemConfirmacao: string;
+    let dialogData: ConfirmDialogData; // Usa a interface para os dados do dialog
 
     if (conta.isParcelado && conta.idCompra) {
-      mensagemConfirmacao = `Esta é uma conta parcelada (${conta.parcelaAtual}/${conta.parcelasTotal}). Deseja deletar TODAS as parcelas desta compra?`;
-      servicoChamado = this.contaService.deleteParcelamento(conta.id);
+      dialogData = {
+        title: 'Confirmar Exclusão de Parcelamento',
+        message: `Esta é uma conta parcelada (${conta.parcelaAtual}/${conta.parcelasTotal}). Deseja deletar TODAS as parcelas relacionadas a "${conta.descricao.replace(/ \(Parcela.*\)$/, '')}"?`, // Remove o sufixo da parcela da mensagem
+        confirmText: 'Deletar Todas',
+        cancelText: 'Cancelar'
+      };
+      servicoChamado = this.contaService.deleteParcelamento(conta.id); 
     } else {
-      mensagemConfirmacao = `Tem certeza que deseja deletar "${conta.descricao}"?`;
-      servicoChamado = this.contaService.deleteConta(conta.id);
+      dialogData = {
+        title: 'Confirmar Exclusão',
+        message: `Tem certeza que deseja deletar "${conta.descricao}"?`,
+        confirmText: 'Deletar',
+        cancelText: 'Cancelar'
+      };
+      servicoChamado = this.contaService.deleteConta(conta.id); 
     }
 
-    if (confirm(mensagemConfirmacao)) {
-      servicoChamado.subscribe({
-        next: (response) => {
-          alert(response?.message || 'Operação realizada com sucesso!');
-          this.fetchTodasContas();
-        },
-        error: (err) => {
-          alert('Erro ao deletar.');
-          console.error(err);
-        }
-      });
-    }
+    // 2. Abre o Dialog de Confirmação
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px', // Largura do dialog
+      data: dialogData  // Passa título e mensagem
+    });
+
+    // 3. Escuta o resultado do Dialog
+    dialogRef.afterClosed().subscribe(result => {
+      // Se o usuário clicou em "Confirmar" (result === true)
+      if (result === true) { 
+        // Chama o serviço de deleção (seja o normal ou o de parcelamento)
+        servicoChamado.subscribe({
+          next: (response) => {
+            const successMessage = response?.message || 'Operação realizada com sucesso!';
+            this.notificationService.showSuccess(successMessage);
+            this.fetchTodasContas(); 
+          },
+          error: (err) => {
+            this.notificationService.showError('Erro ao deletar.');
+            console.error(err);
+          }
+        });
+      }
+      // Se clicou em "Cancelar" (result === false ou undefined), não faz nada.
+    });
   }
-
+  
  editarConta(conta: Conta): void {
    this.abrirFormularioConta(conta.tipoCadastro, conta);
  }
 
  togglePagamentoConta(conta: Conta): void {
     this.isLoading = true; 
-    this.contaService.togglePagamento(conta.id).subscribe({
+this.contaService.togglePagamento(conta.id).subscribe({
       next: (contaAtualizada) => {
+        // (Opcional) Notificação de sucesso ao mudar status
+        this.notificationService.showSuccess(`Status de "${conta.descricao}" atualizado.`); 
         const index = this.todasAsContas.findIndex(c => c.id === conta.id);
-        if (index !== -1) {
-          this.todasAsContas[index] = contaAtualizada;
-        }
+        if (index !== -1) { this.todasAsContas[index] = contaAtualizada; }
         this.calcularDashboard(); 
       },
       error: (err) => {
-        alert('Erro ao atualizar o status de pagamento.');
+        // Use showError()
+        this.notificationService.showError('Erro ao atualizar o status.'); 
         console.error(err);
-        this.isLoading = false;
+        this.isLoading = false; 
       }
     });
   }

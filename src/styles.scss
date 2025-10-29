@@ -17,3 +17,36 @@ body {
 .success-message { color: var(--mat-mdc-theme-accent); /* ... */ }
 .error-message { color: var(--mat-mdc-theme-warn); /* ... */ }
 // ... other global styles
+
+/* --- ESTILOS PARA MatSnackBar --- */
+// (Adapte as cores se desejar)
+
+.snackbar-success {
+  .mdc-snackbar__surface { // Seletor interno do Material MDC
+    background-color: #4CAF50 !important; // Verde sucesso
+    color: white !important;
+  }
+  .mat-mdc-button.mat-mdc-snack-bar-action { // Estilo do botão 'Fechar'
+    color: white !important;
+  }
+}
+
+.snackbar-error {
+  .mdc-snackbar__surface {
+    background-color: var(--mat-mdc-theme-warn) !important; // Usa a cor Warn (Terracota)
+    color: white !important; // Ou a cor de contraste definida no tema
+  }
+   .mat-mdc-button.mat-mdc-snack-bar-action { 
+    color: white !important; // Ou a cor de contraste
+  }
+}
+
+.snackbar-warning {
+   .mdc-snackbar__surface {
+    background-color: #FFC107 !important; // Amarelo aviso
+    color: rgba(black, 0.87) !important; // Texto escuro para contraste
+  }
+   .mat-mdc-button.mat-mdc-snack-bar-action { 
+    color: rgba(black, 0.87) !important; 
+  }
+}
