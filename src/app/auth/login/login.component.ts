@@ -13,7 +13,7 @@ export class LoginComponent implements OnInit {
   // O '!' (non-null assertion) diz ao TypeScript que vamos inicializar isso no ngOnInit
   loginForm!: FormGroup;
   errorMessage: string | null = null; // Para guardar mensagens de erro
-
+isLoading: boolean = false; // <<< ADICIONE ESTA LINHA
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
@@ -23,28 +23,30 @@ export class LoginComponent implements OnInit {
   ngOnInit(): void {
     // Inicializa o formulário
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      name: ['', [Validators.required]],
       password: ['', [Validators.required]]
     });
   }
 
   // Método chamado pelo (ngSubmit) do formulário
- onSubmit(): void { 
+onSubmit(): void { 
     if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched(); // Mostra erros se houver
       return;
     }
     this.errorMessage = null; 
-    const { email, password } = this.loginForm.value;
+    // 2. PEGA 'name' (em vez de 'email') do formulário
+    const { name, password } = this.loginForm.value;
 
-    // 5. Mude de 'await' para 'subscribe'
-    this.authService.login(email, password).subscribe(success => {
+    // 3. PASSA 'name' para o serviço
+    this.authService.login(name, password).subscribe(success => {
       if (success) {
         this.router.navigate(['/home']);
       } else {
-        this.errorMessage = 'E-mail ou senha inválidos.';
+        // 4. MENSAGEM de erro genérica
+        this.errorMessage = 'Nome de usuário ou senha inválidos.';
       }
     }, error => {
-      // (O catchError no serviço já trata, mas é bom ter)
       this.errorMessage = 'Erro ao tentar conectar.';
       console.error(error);
     });

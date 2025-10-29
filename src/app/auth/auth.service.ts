@@ -9,7 +9,8 @@ import { catchError, map } from 'rxjs/operators'; // 3. Importe operadores
 })
 export class AuthService {
 
-  private apiUrl = 'https://backend-finan-a.vercel.app';
+  // private apiUrl = 'https://backend-finan-a.vercel.app';
+  private apiUrl = 'http://localhost:3333';
   private tokenKey = 'financa_token';
 
   // 4. Injete o HttpClient
@@ -17,35 +18,41 @@ export class AuthService {
 
   // --- MÉTODOS DE API (Agora retornam Observable) ---
 
-  login(email: string, password: string): Observable<boolean> {
-    return this.http.post<any>(`${this.apiUrl}/login`, { email, password })
+  login(name: string, password: string): Observable<boolean> { // Recebe 'name'
+    // 1. ENVIA 'name' (em vez de 'email') no payload
+    return this.http.post<any>(`${this.apiUrl}/login`, { name, password })
       .pipe(
         map(response => {
-          // O 'response' aqui é o objeto { token: "..." }
           if (response && response.token) {
-            
-            // --- CORREÇÃO AQUI ---
-            // Estava: this.saveToken(response.data.token)
-            this.saveToken(response.token); 
-            // ---------------------
-
+            this.saveToken(response.token);
             return true;
           }
           return false;
         }),
         catchError(error => {
-          console.error('Erro no login:', error); // Isto é o seu log 401
-          return of(false); 
+          console.error('Erro no login:', error);
+          return of(false);
         })
       );
   }
 
-  register(name: string, email: string, password: string): Observable<boolean> {
-    return this.http.post<any>(`${this.apiUrl}/users`, { name, email, password })
+  register(name: string, email: string, password: string, email2?: string | null): Observable<boolean> {
+    // Monta o payload, incluindo o email secundário se ele existir
+    const payload: any = {
+      name: name,
+      email: email,
+      password: password
+    };
+    if (email2) {
+      payload.initialNotificationEmail = email2; // Nome do campo esperado pelo backend
+    }
+
+    return this.http.post<any>(`${this.apiUrl}/users`, payload)
       .pipe(
-        map(() => true), // Se deu 201 Created, retorna true
+        map(() => true),
         catchError(error => {
           console.error('Erro no registro:', error);
+          // Poderíamos extrair a mensagem de erro específica do backend aqui
           return of(false);
         })
       );
@@ -60,10 +67,10 @@ export class AuthService {
   }
   isLoggedIn(): boolean {
     const token = this.getToken();
-    return !!token; 
+    return !!token;
   }
   logout(): void {
     localStorage.removeItem(this.tokenKey);
-    this.router.navigate(['/']); 
+    this.router.navigate(['/']);
   }
 }

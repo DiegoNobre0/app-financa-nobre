@@ -1,0 +1,88 @@
+/* src/app/auth/register/register.component.scss */
+
+// Container principal (igual ao login)
+.register-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90vh;
+  padding: 20px;
+  // background-color: #f8f9fa; // Fundo cinza claro (opcional)
+}
+
+// Card (igual ao login)
+mat-card {
+  width: 100%;
+  max-width: 450px; // Um pouco mais largo para acomodar mais campos
+  padding: 32px 24px;
+  text-align: center;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+// Logo (igual ao login)
+.logo-placeholder {
+  margin-bottom: 20px;
+  mat-icon {
+    font-size: 48px; width: 48px; height: 48px;
+    color: var(--mat-mdc-theme-primary);
+  }
+}
+
+// Título (igual ao login)
+mat-card-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+// Conteúdo e Formulário (igual ao login)
+mat-card-content {
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+.full-width { width: 100%; }
+
+// Botão Submit (igual ao login)
+.submit-button {
+  padding: 12px 0;
+  font-size: 1rem;
+  margin-top: 8px;
+}
+
+// Mensagem de Erro (igual ao login)
+.error-message {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: var(--mat-mdc-theme-warn);
+  background-color: rgba(217, 91, 67, 0.1);
+  border: 1px solid var(--mat-mdc-theme-warn);
+  border-radius: 4px; padding: 10px; margin-bottom: 16px; font-size: 0.9em;
+  mat-icon { font-size: 18px; height: 18px; width: 18px; }
+}
+
+// Link para Login (igual ao login, só muda a classe)
+.login-link { // Nome da classe diferente
+  display: block; text-align: center; margin-top: 24px; padding-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+
+  a {
+    color: var(--mat-mdc-theme-primary);
+    text-decoration: none; font-size: 0.9em;
+    strong { color: var(--mat-mdc-theme-accent); font-weight: 600; }
+    &:hover { text-decoration: underline; }
+  }
+}
+
+// Ajuste Fino nos Inputs Outline (igual ao login)
+mat-form-field.mat-mdc-form-field {
+  // Borda padrão mais suave (opcional)
+  // ::ng-deep .mdc-notched-outline > * { border-color: rgba(0, 0, 0, 0.2); }
+  // Garante cor primária no foco
+  // &:focus-within { ::ng-deep .mdc-notched-outline > * { border-color: var(--mat-mdc-theme-primary) !important; } }
+  // Cor dos ícones
+  mat-icon { color: rgba(0, 0, 0, 0.54); }
+}

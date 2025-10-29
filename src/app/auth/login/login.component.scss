@@ -1,38 +1,117 @@
+/* src/app/auth/login/login.component.scss */
+
+// Importa funções/variáveis do tema se precisar de cores específicas
+// @use 'theme' as theme; // Assumindo que você tem _theme.scss na raiz do src
+// @use '@angular/material' as mat;
+
 .login-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 90vh; // (Ajuste conforme necessário)
+  min-height: 90vh; // Usa min-height para garantir que ocupe a tela
+  padding: 20px; // Adiciona padding geral
+  // background-color: #f8f9fa; // Fundo cinza claro (opcional)
 }
 
 mat-card {
   width: 100%;
-  max-width: 400px; // Define uma largura máxima
+  max-width: 400px;
+  padding: 32px 24px; // Aumenta o padding interno
+  text-align: center; // Centraliza título e logo
+  border-radius: 8px; // Cantos mais arredondados
+  // Sombra mais pronunciada (opcional)
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); 
+}
+
+// Estilo para o placeholder do logo
+.logo-placeholder {
+  margin-bottom: 20px;
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    // Usa a cor primária do tema (Azul Petróleo Escuro)
+    color: var(--mat-mdc-theme-primary); 
+  }
+}
+
+mat-card-title {
+  font-size: 1.5rem; // Tamanho maior
+  font-weight: 600; // Montserrat SemiBold
+  margin-bottom: 24px; // Mais espaço abaixo do título
 }
 
 mat-card-content {
   form {
     display: flex;
     flex-direction: column;
-  }
-  
-  mat-form-field {
-    width: 100%;
-  }
-
-  button {
-    width: 100%;
+    gap: 16px; // Espaço entre os campos do formulário
   }
 }
 
+// Garante que os form-fields ocupem toda a largura
+.full-width {
+  width: 100%;
+}
+
+// Estilo para o botão de submit
+.submit-button {
+  padding: 12px 0; // Botão mais alto
+  font-size: 1rem; // Fonte maior
+  margin-top: 8px; // Espaço acima do botão
+}
+
+// Estilo da mensagem de erro
 .error-message {
-  color: red; // Ou use theme.warn
-  text-align: center;
-  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--mat-mdc-theme-warn); // Cor Terracota
+  background-color: rgba(217, 91, 67, 0.1); // Fundo levemente avermelhado
+  border: 1px solid var(--mat-mdc-theme-warn);
+  border-radius: 4px;
+  padding: 10px;
+  margin-bottom: 16px; // Espaço abaixo
+  font-size: 0.9em;
+  mat-icon { font-size: 18px; height: 18px; width: 18px; }
 }
 
-mat-card-actions {
-  display: flex;
-  justify-content: center;
-  margin: 1rem 0;
+// Estilo para o link de registro
+.register-link {
+  display: block; // Ocupa a linha toda
+  text-align: center;
+  margin-top: 24px; // Mais espaço acima
+  padding-top: 16px; // Espaço interno
+  border-top: 1px solid rgba(0, 0, 0, 0.08); // Linha divisória sutil
+
+  a {
+    color: var(--mat-mdc-theme-primary); // Cor primária
+    text-decoration: none;
+    font-size: 0.9em;
+
+    strong {
+      color: var(--mat-mdc-theme-accent); // Cor de acento (Teal) no "Cadastre-se"
+      font-weight: 600; // Mais forte
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Ajuste Fino nos Inputs Outline (Opcional)
+mat-form-field.mat-mdc-form-field {
+  ::ng-deep .mdc-notched-outline > * {
+    // border-color: rgba(0, 0, 0, 0.2); // Borda padrão mais suave (opcional)
+  }
+  &:focus-within {
+     ::ng-deep .mdc-notched-outline > * {
+        // border-color: var(--mat-mdc-theme-primary) !important; // Garante cor primária no foco
+     }
+  }
+  mat-icon {
+     color: rgba(0, 0, 0, 0.54); // Cor padrão dos ícones nos campos
+  }
 }

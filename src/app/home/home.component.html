@@ -17,25 +17,30 @@
 </div>
 
 <div class="action-cards">
-  <mat-card (click)="abrirModalReceita()">
-    <mat-card-header><mat-card-title>Adicionar receita</mat-card-title></mat-card-header>
-    <mat-card-content><mat-icon>add</mat-icon></mat-card-content>
+  <mat-card class="action-card income" (click)="abrirModalReceita()">
+    <mat-card-header>
+      <mat-card-title>Adicionar receita</mat-card-title>
+    </mat-card-header>
+    <mat-card-content><div class="icon-background"><mat-icon>add</mat-icon></div></mat-card-content>
   </mat-card>
-  <mat-card (click)="abrirModalDespesa()">
-    <mat-card-header><mat-card-title>Adicionar despesa</mat-card-title></mat-card-header>
-    <mat-card-content><mat-icon>remove</mat-icon></mat-card-content>
+  <mat-card class="action-card expense" (click)="abrirModalDespesa()">
+    <mat-card-header>
+      <mat-card-title>Adicionar despesa</mat-card-title>
+    </mat-card-header>
+    <mat-card-content><div class="icon-background"><mat-icon>remove</mat-icon></div></mat-card-content>
   </mat-card>
 </div>
 
 <mat-tab-group animationDuration="0ms">
 
   <mat-tab label="Resumo do Período">
-    
     <ng-container *ngIf="isLoading; else cardsLoaded">
       <div class="summary-cards">
         <div class="skeleton-card"></div> <div class="skeleton-card"></div>
         <div class="skeleton-card"></div> <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div> <div class="skeleton-card"></div>
+      </div>
+      <div class="future-cards">
+         <div class="skeleton-card"></div> <div class="skeleton-card"></div>
       </div>
       <div class="charts-wrapper">
         <div class="chart-container"><div class="skeleton-card" style="height: 350px;"></div></div>
@@ -45,139 +50,77 @@
     </ng-container>
 
     <ng-template #cardsLoaded>
-      
       <div class="summary-cards">
-        <mat-card>
-          <mat-card-header><mat-card-title>Receita (Período)</mat-card-title></mat-card-header>
+        <mat-card class="card-receita">
+          <mat-card-header>
+            <mat-icon class="summary-icon">trending_up</mat-icon>
+            <mat-card-title>Receita (Período)</mat-card-title>
+          </mat-card-header>
           <mat-card-content><h2>{{ receitaMensal | currency:'BRL' }}</h2></mat-card-content>
         </mat-card>
-        <mat-card>
-          <mat-card-header><mat-card-title>Despesa (Período)</mat-card-title></mat-card-header>
+        <mat-card class="card-despesa">
+          <mat-card-header>
+            <mat-icon class="summary-icon">trending_down</mat-icon>
+            <mat-card-title>Despesa (Período)</mat-card-title>
+          </mat-card-header>
           <mat-card-content><h2>{{ despesaMensal | currency:'BRL' }}</h2></mat-card-content>
         </mat-card>
-        <mat-card>
-          <mat-card-header><mat-card-title>A pagar (Período)</mat-card-title></mat-card-header>
+        <mat-card class="card-a-pagar">
+          <mat-card-header>
+            <mat-icon class="summary-icon">arrow_downward</mat-icon>
+            <mat-card-title>A pagar (Período)</mat-card-title>
+          </mat-card-header>
           <mat-card-content><h2>{{ contasAPagar | currency:'BRL' }}</h2></mat-card-content>
         </mat-card>
-        <mat-card>
-          <mat-card-header><mat-card-title>A receber (Período)</mat-card-title></mat-card-header>
+        <mat-card class="card-a-receber">
+           <mat-card-header>
+            <mat-icon class="summary-icon">arrow_upward</mat-icon>
+            <mat-card-title>A receber (Período)</mat-card-title>
+          </mat-card-header>
           <mat-card-content><h2>{{ contasAReceber | currency:'BRL' }}</h2></mat-card-content>
         </mat-card>
       </div>
       <div class="future-cards">
-        <mat-card>
-          <mat-card-header><mat-card-title>A Receber (Próx. Mês)</mat-card-title></mat-card-header>
+        <mat-card class="card-a-receber">
+           <mat-card-header>
+             <mat-icon class="summary-icon">arrow_upward</mat-icon>
+            <mat-card-title>A Receber (Próx. Mês)</mat-card-title>
+          </mat-card-header>
           <mat-card-content><h2>{{ recebimentoProximoMes | currency:'BRL' }}</h2></mat-card-content>
         </mat-card>
-        <mat-card>
-          <mat-card-header><mat-card-title>A Pagar (Próx. Mês)</mat-card-title></mat-card-header>
+        <mat-card class="card-a-pagar">
+          <mat-card-header>
+             <mat-icon class="summary-icon">arrow_downward</mat-icon>
+            <mat-card-title>A Pagar (Próx. Mês)</mat-card-title>
+          </mat-card-header>
           <mat-card-content><h2>{{ custoProximoMes | currency:'BRL' }}</h2></mat-card-content>
         </mat-card>
       </div>
-
       <div class="charts-wrapper">
-        <div class="chart-container">
-          <mat-card>
-            <mat-card-header><mat-card-title>Despesas Pagas por Categoria (Período)</mat-card-title></mat-card-header>
-            <mat-card-content>
-              <canvas baseChart [data]="pieChartData" [type]="'doughnut'" [options]="pieChartOptions"></canvas>
-            </mat-card-content>
-          </mat-card>
-        </div>
-
-        <div class="chart-container">
-          <mat-card>
-            <mat-card-header><mat-card-title>Receitas vs Despesas (Período)</mat-card-title></mat-card-header>
-            <mat-card-content>
-              <canvas baseChart [data]="barChartData" [type]="'bar'" [options]="barChartOptions"></canvas>
-            </mat-card-content>
-          </mat-card>
-        </div>
-
-        <div class="chart-container">
-           <mat-card>
-             <mat-card-header>
-               <mat-card-title>Evolução do Saldo (Período)</mat-card-title>
-             </mat-card-header>
-             <mat-card-content>
-               <canvas baseChart
-                       [data]="lineChartData"
-                       [type]="'line'"
-                       [options]="lineChartOptions">
-               </canvas>
-             </mat-card-content>
-           </mat-card>
-         </div>
-         </div> </ng-template>
+        <div class="chart-container"> <mat-card> <mat-card-header><mat-card-title>Despesas Pagas por Categoria (Período)</mat-card-title></mat-card-header> <mat-card-content> <canvas baseChart [data]="pieChartData" [type]="'doughnut'" [options]="pieChartOptions"></canvas> </mat-card-content> </mat-card> </div>
+        <div class="chart-container"> <mat-card> <mat-card-header><mat-card-title>Receitas vs Despesas (Período)</mat-card-title></mat-card-header> <mat-card-content> <canvas baseChart [data]="barChartData" [type]="'bar'" [options]="barChartOptions"></canvas> </mat-card-content> </mat-card> </div>
+        <div class="chart-container"> <mat-card> <mat-card-header><mat-card-title>Evolução do Saldo (Período)</mat-card-title></mat-card-header> <mat-card-content> <canvas baseChart [data]="lineChartData" [type]="'line'" [options]="lineChartOptions"></canvas> </mat-card-content> </mat-card> </div>
+      </div>
+    </ng-template>
   </mat-tab>
 
   <mat-tab label="Contas do Período">
     <div class="lists-container">
-      <div class="list-section">
-        <h3>A Pagar ({{ contasAPagarNoPeriodo.length }})</h3>
-        <div *ngIf="contasAPagarNoPeriodo.length === 0">Nenhuma conta a pagar no período.</div>
-        <div *ngFor="let conta of contasAPagarNoPeriodo" class="list-item">
-          <span class="item-desc">{{ conta.descricao }}</span>
-          <span class="item-valor despesa">{{ conta.valor | currency:'BRL' }}</span>
-        </div>
-      </div>
-      <div class="list-section">
-        <h3>A Receber ({{ contasAReceberNoPeriodo.length }})</h3>
-        <div *ngIf="contasAReceberNoPeriodo.length === 0">Nenhuma conta a receber no período.</div>
-        <div *ngFor="let conta of contasAReceberNoPeriodo" class="list-item">
-          <span class="item-desc">{{ conta.descricao }}</span>
-          <span class="item-valor receita">{{ conta.valor | currency:'BRL' }}</span>
-        </div>
-      </div>
-      <div class="list-section">
-        <h3>Pagos/Recebidos ({{ contasPagasNoPeriodo.length }})</h3>
-        <div *ngIf="contasPagasNoPeriodo.length === 0">Nenhum registro no período.</div>
-        <div *ngFor="let conta of contasPagasNoPeriodo" class="list-item">
-          <span class="item-desc">{{ conta.descricao }}</span>
-          <span class="item-valor" [class.receita]="conta.tipoCadastro === 'INCOME'" [class.despesa]="conta.tipoCadastro === 'EXPENSE'">
-            {{ conta.valor | currency:'BRL' }}
-          </span>
-        </div>
-      </div>
+      <div class="list-section"> <h3>A Pagar ({{ contasAPagarNoPeriodo.length }})</h3> <div *ngIf="contasAPagarNoPeriodo.length === 0">Nenhuma conta a pagar.</div> <div *ngFor="let conta of contasAPagarNoPeriodo" class="list-item"> <span class="item-desc">{{ conta.descricao }}</span> <span class="item-valor despesa">{{ conta.valor | currency:'BRL' }}</span> </div> </div>
+      <div class="list-section"> <h3>A Receber ({{ contasAReceberNoPeriodo.length }})</h3> <div *ngIf="contasAReceberNoPeriodo.length === 0">Nenhuma conta a receber.</div> <div *ngFor="let conta of contasAReceberNoPeriodo" class="list-item"> <span class="item-desc">{{ conta.descricao }}</span> <span class="item-valor receita">{{ conta.valor | currency:'BRL' }}</span> </div> </div>
+      <div class="list-section"> <h3>Pagos/Recebidos ({{ contasPagasNoPeriodo.length }})</h3> <div *ngIf="contasPagasNoPeriodo.length === 0">Nenhum registro.</div> <div *ngFor="let conta of contasPagasNoPeriodo" class="list-item"> <span class="item-desc">{{ conta.descricao }}</span> <span class="item-valor" [class.receita]="conta.tipoCadastro === 'INCOME'" [class.despesa]="conta.tipoCadastro === 'EXPENSE'"> {{ conta.valor | currency:'BRL' }} </span> </div> </div>
     </div>
   </mat-tab>
 
   <mat-tab label="Histórico (Tabela)">
     <div class="table-container mat-elevation-z8">
       <table mat-table [dataSource]="dataSource" matSort>
-        <ng-container matColumnDef="dataRegistro">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Data </th>
-          <td mat-cell *matCellDef="let conta"> {{ conta.dataRegistro | date:'dd/MM/yyyy' }} </td>
-        </ng-container>
-        <ng-container matColumnDef="descricao">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Descrição </th>
-          <td mat-cell *matCellDef="let conta"> {{ conta.descricao }} </td>
-        </ng-container>
-        <ng-container matColumnDef="valor">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Valor </th>
-          <td mat-cell *matCellDef="let conta" [class.receita]="conta.tipoCadastro === 'INCOME'" [class.despesa]="conta.tipoCadastro === 'EXPENSE'">
-            {{ conta.valor | currency:'BRL' }}
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="categoria">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Categoria </th>
-          <td mat-cell *matCellDef="let conta"> {{ conta.categoria }} </td>
-        </ng-container>
-        <ng-container matColumnDef="pagamento">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
-          <td mat-cell *matCellDef="let conta">
-            <button mat-flat-button [color]="conta.pagamento ? 'accent' : 'warn'" (click)="togglePagamentoConta(conta)" [disabled]="isLoading">
-              {{ conta.pagamento ? 'Pago' : 'Pendente' }}
-            </button>
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="acoes">
-          <th mat-header-cell *matHeaderCellDef> Ações </th>
-          <td mat-cell *matCellDef="let conta">
-            <button mat-icon-button (click)="editarConta(conta)" [disabled]="isLoading"><mat-icon>edit</mat-icon></button>
-            <button mat-icon-button (click)="deletarConta(conta)" [disabled]="isLoading"><mat-icon>delete</mat-icon></button>
-          </td>
-        </ng-container>
+        <ng-container matColumnDef="dataRegistro"><th mat-header-cell *matHeaderCellDef mat-sort-header> Data </th><td mat-cell *matCellDef="let conta"> {{ conta.dataRegistro | date:'dd/MM/yyyy' }} </td></ng-container>
+        <ng-container matColumnDef="descricao"><th mat-header-cell *matHeaderCellDef mat-sort-header> Descrição </th><td mat-cell *matCellDef="let conta"> {{ conta.descricao }} </td></ng-container>
+        <ng-container matColumnDef="valor"><th mat-header-cell *matHeaderCellDef mat-sort-header> Valor </th><td mat-cell *matCellDef="let conta" [class.receita]="conta.tipoCadastro === 'INCOME'" [class.despesa]="conta.tipoCadastro === 'EXPENSE'"> {{ conta.valor | currency:'BRL' }} </td></ng-container>
+        <ng-container matColumnDef="categoria"><th mat-header-cell *matHeaderCellDef mat-sort-header> Categoria </th><td mat-cell *matCellDef="let conta"> {{ conta.categoria }} </td></ng-container>
+        <ng-container matColumnDef="pagamento"><th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th><td mat-cell *matCellDef="let conta"><button mat-flat-button [color]="conta.pagamento ? 'accent' : 'warn'" (click)="togglePagamentoConta(conta)" [disabled]="isLoading"> {{ conta.pagamento ? 'Pago' : 'Pendente' }} </button></td></ng-container>
+        <ng-container matColumnDef="acoes"><th mat-header-cell *matHeaderCellDef> Ações </th><td mat-cell *matCellDef="let conta"><button mat-icon-button (click)="editarConta(conta)" [disabled]="isLoading"><mat-icon>edit</mat-icon></button><button mat-icon-button (click)="deletarConta(conta)" [disabled]="isLoading"><mat-icon>delete</mat-icon></button></td></ng-container>
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
         <tr class="mat-row" *matNoDataRow><td class="mat-cell" [attr.colspan]="displayedColumns.length">Nenhum dado encontrado.</td></tr>

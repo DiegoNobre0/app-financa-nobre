@@ -1,38 +1,19 @@
-@import '@angular/material/prebuilt-themes/indigo-pink.css';
+// src/styles.scss
+@use '@angular/material' as mat;
+@use 'theme' as theme;
 
-/* Seu estilo customizado (opcional) */
-html, body {
-  height: 100%;
-  margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
-  background: #f8f9fa;
-}
+@include mat.all-component-themes(theme.$nobre-financas-light-theme);
+@include mat.all-component-typographies(theme.$nobre-typography-config);
 
-.dashboard-container {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+:root {
+  font-family: mat.font-family(theme.$nobre-typography-config);
 }
-
-.summary-cards, .action-cards, .pending-cards {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
+html, body { height: 100%; margin: 0; }
+body {
+  background-color: var(--mat-app-background-color);
+  color: var(--mat-app-text-color);
 }
-
-mat-card {
-  flex: 1 1 calc(50% - 20px);
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-mat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-
-mat-icon {
-  font-size: 40px;
-  color: #3f51b5;
-}
+.spacer { flex: 1 1 auto; }
+.success-message { color: var(--mat-mdc-theme-accent); /* ... */ }
+.error-message { color: var(--mat-mdc-theme-warn); /* ... */ }
+// ... other global styles

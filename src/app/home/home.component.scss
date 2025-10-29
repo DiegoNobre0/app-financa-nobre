@@ -1,170 +1,203 @@
-/* Estilo para o container de filtro (REQ 3) */
+/* src/app/home/home.component.scss */
+@use '@angular/material' as mat;
+
+/* --- ESTILOS GERAIS DA PÁGINA --- */
+:host {
+  display: block; // Garante que o componente ocupe espaço
+  padding: 16px; // Adiciona um padding geral na página
+}
+
+/* --- FILTRO --- */
 .filter-container {
   display: flex;
-  padding: 1rem;
-  
+  padding: 0 0 16px 0; // Padding só abaixo
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px; // Espaço abaixo do filtro
+
   form {
     display: flex;
-    flex-wrap: wrap; // 1. Permite que os campos quebrem a linha
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 16px;
     align-items: center;
   }
 
   mat-form-field {
     width: 200px;
+    // Remove padding extra que pode desalinhar
+    ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+        display: none;
+    }
+  }
+   // Estilo do botão de filtro
+  button[mat-flat-button] {
+      height: 56px; // Para alinhar com os inputs 'outline'
   }
 }
 
-/* Containers dos Cards */
-.summary-cards,
-.action-cards,
-.pending-cards,
-.future-cards { // 2. Adicionei .future-cards
-  display: flex;
-  flex-wrap: wrap; // 3. Permite que os cards quebrem a linha
-  gap: 1rem;
-  padding: 0 1rem 1rem 1rem;
-}
-
-mat-card {
-  flex-grow: 1; // 4. Faz os cards crescerem para preencher o espaço
-  flex-basis: 250px; // 5. Define um tamanho base
-}
-
-/* 6. Media Query para Mobile (REQ 4) */
-@media (max-width: 768px) {
-  
-  .filter-container {
-    mat-form-field {
-      width: 100%; // Filtros ocupam a largura total
-    }
-    button {
-      width: 100%;
-    }
-  }
+/* --- CARDS DE AÇÃO (ADD RECEITA/DESPESA) --- */
+.action-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
 
   mat-card {
-    flex-basis: 100%; // Cards ocupam a largura total
+    cursor: pointer;
+    text-align: center;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    transition: box-shadow 0.3s ease;
+    &:hover { box-shadow: 0 3px 6px rgba(0,0,0,0.1); }
+
+    mat-card-header { justify-content: center; padding: 16px 16px 8px 16px; }
+    mat-card-title { font-size: 1rem; font-weight: 500; margin: 0; }
+    mat-card-content { padding: 8px 16px 20px 16px; }
+
+    .icon-background {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 12px;
+      transition: background-color 0.3s ease;
+
+      mat-icon {
+        color: white !important;
+        font-size: 30px;
+        height: 30px;
+        width: 30px;
+      }
+    }
+
+    &.income .icon-background { background-color: #2CA58D; } // Teal (Accent)
+    &.expense .icon-background { background-color: #D95B43; } // Terracota (Warn)
   }
 }
 
-/* 1. Estilo para o Skeleton Loader (Req 1) */
-@keyframes skeleton-glow {
-  0% { background-color: rgba(0, 0, 0, 0.08); }
-  50% { background-color: rgba(0, 0, 0, 0.15); }
-  100% { background-color: rgba(0, 0, 0, 0.08); }
+/* --- ABAS --- */
+mat-tab-group { margin-bottom: 24px; }
+
+::ng-deep .mat-mdc-tab-labels .mat-mdc-tab-label {
+  font-size: 2rem !important;
+  font-weight: 500 !important;
+  padding: 0 20px !important;
+  min-width: 140px !important;
+  height: 48px !important;
 }
 
-.skeleton-card {
-  flex-grow: 1;
-  flex-basis: 250px;
-  height: 120px; // Altura base do seu MatCard
-  border-radius: 4px;
-  animation: skeleton-glow 1.5s ease-in-out infinite;
+::ng-deep .mat-mdc-tab-body-content {
+  padding: 24px 0; // Padding vertical, sem horizontal
 }
 
-/* 2. Estilo para as Novas Listas (Req 3) */
+/* --- CARDS DE RESUMO (ABA 1) --- */
+.summary-cards,
+.future-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+
+  mat-card {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    padding-bottom: 16px;
+    border-left: none; // Remove borda padrão
+    position: relative;
+    overflow: hidden;
+
+    // Borda colorida
+    &::before {
+        content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+        background-color: #DDD; // Padrão cinza
+    }
+  }
+
+  mat-card-header { display: flex; align-items: center; padding: 16px 16px 8px 16px; }
+  mat-card-title { font-size: 0.9rem; font-weight: 500; color: rgba(0, 0, 0, 0.65); margin: 0 0 0 8px; line-height: 1.4; }
+  mat-card-content h2 { margin: 4px 0 0 0; font-size: 1.8rem; font-weight: 600; text-align: right; padding-right: 16px; line-height: 1.2; }
+  .summary-icon { margin: 0; font-size: 24px; height: 24px; width: 24px; }
+
+  // Cores
+  .card-receita { &::before { background-color: #2CA58D; } .summary-icon { color: #2CA58D; } h2 { color: #218D74; } }
+  .card-despesa, .card-a-pagar { &::before { background-color: #D95B43; } .summary-icon { color: #D95B43; } h2 { color: #B54A34; } }
+  .card-a-receber { &::before { background-color: #8492A6; } .summary-icon { color: #8492A6; } h2 { color: #57677B; } }
+}
+
+/* --- GRÁFICOS (ABA 1) - ALTURA AJUSTADA --- */
+.charts-wrapper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+
+  .chart-container {
+     mat-card {
+        width: 100%;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+     }
+     mat-card-header { padding: 16px 16px 8px 16px; }
+     mat-card-title { font-size: 1rem; font-weight: 500; color: rgba(0, 0, 0, 0.8); margin: 0;}
+     mat-card-content { padding: 8px 16px 16px 16px; }
+
+     // --- ALTURA REDUZIDA ---
+     canvas {
+       max-height: 250px; // Altura para Desktop
+     }
+     // ---------------------
+  }
+}
+
+/* --- LISTAS (ABA 2) --- */
 .lists-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  padding: 0;
 
   .list-section {
-    flex-grow: 1;
-    flex-basis: 300px;
-    
-    h3 {
-      border-bottom: 2px solid #EEE;
-      padding-bottom: 8px;
-    }
+    background-color: #fff; padding: 16px; border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 
-    .list-item {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 4px;
-      border-bottom: 1px solid #F4F4F4;
-
-      .item-desc {
-        font-size: 0.9em;
-        color: #333;
-      }
-      .item-valor {
-        font-weight: bold;
-      }
-    }
+    h3 { border-bottom: 1px solid rgba(0, 0, 0, 0.1); padding-bottom: 12px; margin: 0 0 12px 0; font-size: 1.1rem; font-weight: 500; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dotted #eee; &:last-child { border-bottom: none; } }
+    .item-desc { font-size: 0.9em; color: #444; }
+    .item-valor { font-weight: 500; font-size: 0.95em; }
+    .item-valor.receita { color: #2CA58D; }
+    .item-valor.despesa { color: #D95B43; }
   }
 }
 
-/* 3. Garante que a tabela use 100% da largura */
-.table-container {
-  width: 100%;
-  overflow-x: auto; // Para mobile
-}
+/* --- TABELA (ABA 3) --- */
+.table-container { width: 100%; overflow-x: auto; margin-bottom: 24px; }
+th.mat-mdc-header-cell { font-weight: 500; }
+td.mat-mdc-cell { color: rgba(0, 0, 0, 0.75); }
+td .receita { color: #218D74 !important; }
+td .despesa { color: #B54A34 !important; }
+.mat-row.mat-no-data-row td { text-align: center; padding: 24px; color: rgba(0, 0, 0, 0.5); }
 
-/* 4. Estilo para Receita/Despesa na tabela */
-td.receita {
-  color: green;
-  font-weight: 500;
-}
-td.despesa {
-  color: red;
-  font-weight: 500;
-}
+/* --- SKELETON LOADER --- */
+@keyframes skeleton-glow { 0% { background-color: rgba(0,0,0,0.08); } 50% { background-color: rgba(0,0,0,0.15); } 100% { background-color: rgba(0,0,0,0.08); } }
+.skeleton-card { flex-grow: 1; flex-basis: 250px; height: 120px; border-radius: 4px; animation: skeleton-glow 1.5s ease-in-out infinite; }
+// Ajusta altura do skeleton do gráfico
+.charts-wrapper .skeleton-card { height: 250px; } // Mesma altura do canvas
 
-/* ... (Seus estilos de .filter-container, .summary-cards, .lists-container, etc.) ... */
 
-/* 1. ESTILO PARA O CONTAINER DO GRÁFICO */
-.chart-container {
-  padding: 0 1rem 1rem 1rem; // Espaçamento igual aos outros cards
-  
-  mat-card {
-    // Garante que o card ocupe a largura, mas o gráfico se ajuste
-    width: 100%; 
+/* --- RESPONSIVIDADE MOBILE --- */
+@media (max-width: 900px) { // Ponto de quebra para gráficos empilharem
+  .charts-wrapper {
+      grid-template-columns: 1fr; // Uma coluna
   }
-
-  canvas {
-    max-height: 350px; // Limita a altura do gráfico
+  .chart-container canvas {
+       max-height: 220px; // Altura menor no mobile
   }
 }
 
-/* 2. AJUSTE PARA MOBILE (Opcional, mas recomendado) */
-@media (max-width: 768px) {
-  /* ... (seus outros estilos mobile) ... */
-
-  .chart-container {
-    canvas {
-      max-height: 300px; 
-    }
-  }
-}
-
-/* ... (Seus outros estilos) ... */
-
-/* Container geral para os gráficos */
-.charts-wrapper {
-  display: flex;
-  flex-wrap: wrap; // Quebra a linha em telas menores
-  gap: 1rem;
-  padding: 0 1rem 1rem 1rem;
-}
-
-/* Ajusta cada container de gráfico individual */
-.chart-container {
-  flex: 1 1 400px; // Faz com que cada gráfico tente ocupar ~400px, crescendo se houver espaço
-
-  mat-card {
-    width: 100%; 
-  }
-
-  canvas {
-    max-height: 350px; 
-  }
-}
-
-/* ... (Media Query Mobile) ... */
-@media (max-width: 900px) { // Ponto de quebra onde os gráficos ficam um embaixo do outro
-  .chart-container {
-    flex-basis: 100%; // Ocupa toda a largura
-  }
+@media (max-width: 768px) { // Ponto de quebra geral
+  :host { padding: 8px; }
+  .filter-container { padding: 0 8px 16px 8px; mat-form-field { width: 100%; } button { width: 100%; } }
+  .lists-container { padding: 0; gap: 16px; .list-section { padding: 12px; } }
+  ::ng-deep .mat-mdc-tab-labels .mat-mdc-tab-label { padding: 0 12px !important; min-width: auto !important; }
 }

@@ -1,0 +1,61 @@
+// src/_theme.scss
+@use '@angular/material' as mat;
+@use 'sass:map';
+
+@include mat.core();
+
+// --- USANDO PALETAS NATIVAS DO MATERIAL COMO BASE ---
+
+// 1. Paleta PRIMÁRIA: Usaremos Blue Grey, focando nos tons escuros
+// A cor 900 do Blue Grey (#263238) é um azul acinzentado escuro, próximo do #0A2342
+$nobre-primary-palette: mat.define-palette(mat.$blue-grey-palette,
+  $default: 900, // Tom principal será o 900 (mais escuro)
+  $lighter: 700, // Tom mais claro usado em hovers, etc.
+  $darker: 900,  // Tom mais escuro pode ser o mesmo
+  $text: 50      // Cor do texto sobre a cor principal (tom mais claro da paleta)
+);
+
+// 2. Paleta ACENTO: Usaremos Teal, focando no tom 500 (#009688) que é próximo do #2CA58D
+$nobre-accent-palette: mat.define-palette(mat.$teal-palette,
+  $default: 500, // Tom principal padrão do Teal
+  $lighter: 300,
+  $darker: 700,
+  $text: 900   // Tom mais escuro para texto sobre tons claros de Teal
+);
+
+// 3. Paleta WARN: Usaremos Deep Orange, focando em tons mais escuros como 700 (#E64A19), próximo do #D95B43
+$nobre-warn-palette: mat.define-palette(mat.$deep-orange-palette,
+  $default: 700, // Tom principal será o 700 (mais escuro)
+  $lighter: 400,
+  $darker: 900,
+  $text: 50    // Tom mais claro para texto sobre tons escuros de laranja
+);
+
+// --- FIM DA DEFINIÇÃO DAS PALETAS ---
+
+// 4. Cria o TEMA LUZ (sem mudança)
+$nobre-financas-light-theme: mat.define-light-theme((
+  color: (
+    primary: $nobre-primary-palette,
+    accent: $nobre-accent-palette,
+    warn: $nobre-warn-palette,
+  )
+));
+
+// 5. Define a TIPOGRAFIA (sem mudança)
+$nobre-typography-config: mat.define-typography-config(
+  $font-family: 'Roboto, sans-serif',
+  $headline-5: mat.define-typography-level(24px, 32px, 600, 'Montserrat', 0em),
+  $button: mat.define-typography-level(14px, 14px, 600, 'Montserrat', 0.0893em)
+  // ... outras customizações
+);
+
+// 6. Adiciona a tipografia ao TEMA LUZ (sem mudança)
+$nobre-financas-light-theme: mat.define-light-theme((
+  color: (
+    primary: $nobre-primary-palette,
+    accent: $nobre-accent-palette,
+    warn: $nobre-warn-palette,
+  ),
+  typography: $nobre-typography-config
+));

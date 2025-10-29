@@ -1,23 +1,25 @@
 <mat-sidenav-container class="sidenav-container">
 
-  <mat-sidenav #sidenav 
-               mode="over" 
-               *ngIf="authService.isLoggedIn()">
+  <mat-sidenav #sidenav mode="over" fixedInViewport="true"> 
+    <mat-toolbar>Menu</mat-toolbar>
     <mat-nav-list>
-      <a mat-list-item routerLink="/home">Dashboard</a>
-      <a mat-list-item (click)="logout()">Sair</a>
-      </mat-nav-list>
+      <a mat-list-item routerLink="/home" (click)="sidenav.close()">Dashboard</a>
+      <a mat-list-item routerLink="/profile" (click)="sidenav.close()">Meu Perfil</a>
+      <a mat-list-item *ngIf="authService.isLoggedIn()" (click)="logout()">Sair</a> 
+    </mat-nav-list>
   </mat-sidenav>
 
   <mat-sidenav-content>
     
     <mat-toolbar color="primary" *ngIf="authService.isLoggedIn()">
-      <button mat-icon-button (click)="sidenav.toggle()">
+      <button *ngIf="showBackButton" mat-icon-button (click)="goBack()" aria-label="Voltar">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <button mat-icon-button (click)="sidenav.toggle()" aria-label="Abrir menu lateral">
         <mat-icon>menu</mat-icon>
       </button>
       <span>Meu App de Finanças</span>
-      <span class="spacer"></span>
-      <button mat-icon-button (click)="logout()">
+      <span class="spacer"></span> <button mat-icon-button (click)="logout()" aria-label="Sair">
         <mat-icon>logout</mat-icon>
       </button>
     </mat-toolbar>
