@@ -34,7 +34,7 @@ import { ConfirmDialogComponent } from './shared/confirm-dialog/confirm-dialog.c
 import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { MatChipsModule } from '@angular/material/chips';
-import { TarefasPageComponent } from './tarefas/tarefas-page/tarefas-page.component';
+import { MatMenuModule } from '@angular/material/menu';
 registerLocaleData(localePt);
 
 // --- FORMATO BRASILEIRO DE DATA ---
@@ -86,7 +86,8 @@ export const MY_DATE_FORMATS = {
     NgChartsModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
-    MatChipsModule
+    MatChipsModule,
+    MatMenuModule
   ],
   providers: [
     { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { hasBackdrop: true } },

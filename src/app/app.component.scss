@@ -1,88 +1,202 @@
 /* src/app/app.component.scss */
 
-// Garante que o container principal ocupe toda a altura da tela
+/* --- LAYOUT PRINCIPAL --- */
 .sidenav-container {
-  height: 100vh; 
+  height: 100vh;
+  // Cor de fundo global (definida no styles.scss)
+  background-color: var(--color-bg, #f4f6f8); 
+  // display: flex;
 }
 
-// Define uma largura padrão para o menu lateral (Sidenav)
-mat-sidenav {
-  width: 260px; // Você pode ajustar este valor
-  border-right: 1px solid rgba(0, 0, 0, 0.1); // Borda sutil
-}
-
-// Estiliza a toolbar DENTRO do menu lateral
-.sidenav-toolbar {
-  // Garante que a toolbar do sidenav tenha o fundo padrão (claro/branco)
-  background: white; 
-  color: rgba(0, 0, 0, 0.87); // Cor de texto padrão para fundos claros
-
-  // Estilo para o logo-wrapper dentro do sidenav
-  .logo-wrapper {
-     padding: 0 16px; // Alinhamento idêntico ao da toolbar principal
-  }
-
-  // Logo dentro do sidenav (fundo claro)
-  img.sidenav-logo {
-    height: 32px; // Tamanho do logo
-    width: auto;
-    filter: none; // <<< USA A COR ORIGINAL DO LOGO (Azul)
-  }
-}
-
-/* --- ESTILO DO LOGO (Base) --- */
-.logo-wrapper {
+/* --- SIDENAV (MENU LATERAL) --- */
+.sidenav {
+  width: 260px; // Largura do menu
+  background-color: var(--color-surface, #ffffff); // Fundo branco
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05); // Sombra sutil
+  border-right: none; // Remove borda padrão
   display: flex;
-  align-items: center;
-  gap: 12px; // Espaço entre o logo e o texto
-  cursor: pointer;
-  text-decoration: none; // Remove sublinhado (caso 'routerLink' adicione)
-  color: inherit; // Herda a cor do pai (branco na toolbar, preto no sidenav)
-  outline: none; // Remove foco ao clicar
-  
-  span {
-    font-size: 1.2rem; // Tamanho do nome do app
-    font-weight: 500; // Peso (Montserrat Medium)
-    letter-spacing: 0.5px;
-    // A fonte (Montserrat) é aplicada globalmente pelo styles.scss
+  flex-direction: column;
+}
+
+.sidenav-header {
+  text-align: center;
+  padding: 24px 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08); // Linha divisória
+
+  .logo {
+    width: 48px; // Tamanho do logo no menu
+    height: auto;
+    margin-bottom: 8px;
+    filter: none; // Usa a cor original (azul)
+  }
+
+  h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: #0A2342; // Usa a cor primária escura
+    margin: 0;
   }
 }
 
-/* --- Logo na Toolbar Principal (Topo) --- */
-.toolbar-logo {
-  
-  img.toolbar-main-logo {
-    height: 32px;
-    width: auto;
-    
-    // --- IMPORTANTE ---
-    // Isto transforma seu logo (que é azul) em BRANCO
-    // para contrastar com a toolbar escura (primary color).
-    filter: brightness(0) invert(1);
-  }
+/* --- ITENS DO MENU --- */
+mat-nav-list {
+  padding: 8px 0;
+  flex: 1; // Ocupa o espaço restante
 
-  // Texto "Nobre Finanças" na toolbar principal
-  .toolbar-logo-text {
-    // Esconde o texto em telas pequenas para economizar espaço
-    @media (max-width: 600px) {
-      display: none;
+  a.mat-list-item {
+    border-radius: 8px;
+    margin: 4px 12px;
+    font-weight: 500;
+    color: #444; // Cor do texto
+    transition: all 0.2s ease;
+
+    mat-icon {
+      margin-right: 12px;
+      font-size: 20px;
+      color: #6b7b8c; // Cor do ícone
+      transition: all 0.2s ease;
+    }
+
+    // Efeito HOVER
+    &:hover {
+      background-color: rgba(44, 165, 141, 0.08); // Fundo Teal (Accent) transparente
+      color: var(--mat-mdc-theme-accent, #2ca58d); // Cor Teal
+
+      mat-icon {
+        color: var(--mat-mdc-theme-accent, #2ca58d);
+      }
+    }
+
+    // Estilo do Link ATIVO (routerLinkActive="active")
+    &.active {
+      background-color: rgba(44, 165, 141, 0.15);
+      color: var(--mat-mdc-theme-accent, #2ca58d);
+      font-weight: 600;
+
+      mat-icon {
+        color: var(--mat-mdc-theme-accent, #2ca58d);
+      }
+    }
+    
+    // Cor do ícone de Sair
+    &:last-child mat-icon {
+        color: var(--mat-mdc-theme-warn, #D95B43);
     }
   }
 }
 
+/* --- TOOLBAR SUPERIOR --- */
+.main-toolbar {
+  display: flex;
+  align-items: center;
+  // Cor primária (do _theme.scss ou sobrescrita no styles.scss)
+  background: var(--mat-mdc-theme-primary, #0A2342); 
+  color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
-/* Classe 'spacer' (se não estiver global no styles.scss) */
-.spacer {
-  flex: 1 1 auto;
+  .menu-btn {
+    margin-right: 12px;
+  }
+
+  .toolbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    outline: none;
+
+    img {
+      height: 28px;
+      width: auto;
+      filter: brightness(0) invert(1); // Deixa o logo branco
+    }
+
+    span {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 500;
+      font-size: 1.1rem;
+    }
+
+    @media (max-width: 600px) {
+      span {
+        display: none; // Esconde texto no mobile
+      }
+    }
+  }
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+
+  .user-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    // Placeholder do Avatar
+    .avatar-placeholder {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.2); // Fundo branco transparente
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      
+      mat-icon {
+        color: white;
+        font-size: 20px;
+      }
+    }
+
+    button mat-icon {
+      color: white;
+    }
+  }
 }
 
-/* Container do conteúdo principal (<router-outlet>) */
+/* --- CONTEÚDO PRINCIPAL --- */
 .main-content {
-  // Adiciona padding para o conteúdo não ficar colado na toolbar
-  padding: 24px;
+  // Padding da área de conteúdo (definido no styles.scss global)
+  padding: 32px; 
+  background-color: var(--color-bg, #f4f6f8);
+  min-height: calc(100vh - 64px); // Altura total - altura da toolbar
+  overflow-y: auto; // Permite scroll só no conteúdo
+
+  @media (max-width: 768px) {
+      padding: 16px; // Menos padding no mobile
+  }
+}
+
+.sidenav-toolbar {
+  background: white; 
+  color: rgba(0, 0, 0, 0.87);
+
+  // --- ADIÇÕES PARA ALINHAR O BOTÃO ---
+  display: flex; // Habilita o Flexbox
+  align-items: center; // Alinha verticalmente
+  // ------------------------------------
+
+  .logo-wrapper {
+     // padding: 0 16px; // Ajuste o padding se necessário
+     // ... (seus estilos de logo-wrapper)
+     
+     img.sidenav-logo {
+        filter: none; // Cor original
+        height: 32px;
+        width: auto;
+     }
+  }
   
-  // Padding menor em telas pequenas
-  @media (max-width: 600px) {
-    padding: 16px;
+  // Estilo para o novo botão 'chevron_left'
+  button[mat-icon-button] {
+     color: var(--color-text-secondary, #6b7b8c); // Cor de ícone padrão (cinza)
+     transition: color 0.2s ease;
+
+     &:hover {
+       color: var(--mat-mdc-theme-primary); // Cor primária no hover
+     }
   }
 }

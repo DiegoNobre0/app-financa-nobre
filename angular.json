@@ -29,9 +29,10 @@
               "src/favicon.ico",
               "src/assets"
             ],
-            "styles": [              
-              "src/styles.scss",
-              "src/_theme.scss"
+            "styles": [     
+              "src/_theme.scss",         
+              "src/styles.scss"
+              
             ],
             "scripts": []
           },
