@@ -201,3 +201,101 @@ td .despesa { color: #B54A34 !important; }
   .lists-container { padding: 0; gap: 16px; .list-section { padding: 12px; } }
   ::ng-deep .mat-mdc-tab-labels .mat-mdc-tab-label { padding: 0 12px !important; min-width: auto !important; }
 }
+
+.home-tarefas-list {
+  margin-bottom: 24px; // Espaço abaixo da lista de tarefas
+
+  mat-card {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  mat-card-header {
+    padding: 16px 16px 8px 16px;
+    mat-card-title {
+      font-size: 1.1rem; // Título da seção
+      font-weight: 500;
+      margin: 0;
+    }
+    // Botão "Ver Todas"
+    button[mat-button] {
+        margin-right: -8px; // Alinhamento
+    }
+  }
+
+  mat-card-content {
+    padding: 0 16px 16px 16px; // Padding do conteúdo
+  }
+
+  .spinner-container-tarefas {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .empty-message {
+    color: #888;
+    font-style: italic;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .tarefa-item-home {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dotted #eee;
+    
+    &:last-of-type {
+      border-bottom: none; // Remove borda do último item
+    }
+
+    button[mat-icon-button] {
+      margin-right: 8px;
+    }
+
+    .tarefa-desc {
+      flex-grow: 1; // Ocupa o espaço
+      font-size: 0.95em;
+      color: #333;
+    }
+
+    .tarefa-vencimento {
+      font-size: 0.85em;
+      color: #777;
+      margin-left: 8px;
+      white-space: nowrap; // Evita quebra de linha
+
+      // Opcional: destaque para data vencida (requer 'hoje | async' no TS)
+      &.vencido {
+        color: var(--mat-mdc-theme-warn); // Terracota
+        font-weight: 500;
+      }
+    }
+
+    .spacer { flex: 1 1 auto; } // Empurra o botão delete
+
+    .delete-btn {
+      color: var(--mat-mdc-theme-warn);
+      opacity: 0.5; // Fica sutil
+      transition: opacity 0.2s ease;
+      
+      &:hover {
+        opacity: 1; // Aparece no hover
+      }
+    }
+  }
+  
+  .view-all-footer {
+      text-align: right;
+      padding-top: 12px;
+      font-size: 0.9em;
+      
+      a {
+          text-decoration: none;
+          color: var(--mat-mdc-theme-primary);
+          &:hover { text-decoration: underline; }
+      }
+  }
+}

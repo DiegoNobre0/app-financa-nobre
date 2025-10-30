@@ -7,9 +7,10 @@ import { ChartConfiguration, ChartData } from 'chart.js'; // Import do Chart.js
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { Observable } from 'rxjs'; // Importar Observable
+import { finalize, Observable } from 'rxjs'; // Importar Observable
 import { NotificationService } from '../shared/notification.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../shared/confirm-dialog/confirm-dialog.component';
+import { Tarefa, TarefaService } from '../tarefas/tarefa.service';
 
 @Component({
  selector: 'app-home',
@@ -63,7 +64,8 @@ export class HomeComponent implements OnInit, AfterViewInit {
     }]
   };
  // ---------------------------------
-
+  tarefasPendentesHome: Tarefa[] = [];
+  isLoadingTarefas: boolean = true;
  // --- Propriedades do Dashboard ---
  receitaMensal: number = 0;
  despesaMensal: number = 0;
@@ -86,6 +88,8 @@ export class HomeComponent implements OnInit, AfterViewInit {
  displayedColumns: string[] = ['dataRegistro', 'descricao', 'valor', 'categoria', 'pagamento', 'acoes'];
  dataSource = new MatTableDataSource<Conta>([]);
 
+
+ hoje: Date = new Date();
  @ViewChild(MatPaginator) paginator!: MatPaginator;
  @ViewChild(MatSort) sort!: MatSort;
 
@@ -93,7 +97,8 @@ export class HomeComponent implements OnInit, AfterViewInit {
    private contaService: ContaService,
    private dialog: MatDialog,
    private fb: FormBuilder,
-   private notificationService: NotificationService // 2. Injete
+   private notificationService: NotificationService,
+   private tarefaService: TarefaService
  ) { }
 
  ngOnInit(): void {
@@ -107,12 +112,79 @@ export class HomeComponent implements OnInit, AfterViewInit {
    });
 
    this.fetchTodasContas();
+   this.loadTarefasHome();
  }
 
  ngAfterViewInit() {
    this.dataSource.paginator = this.paginator;
    this.dataSource.sort = this.sort;
  }
+
+ // --- 5. NOVA FUNÇÃO PARA CARREGAR TAREFAS NA HOME ---
+  loadTarefasHome(): void {
+    this.isLoadingTarefas = true;
+    this.tarefaService.getTarefas()
+      .pipe(finalize(() => this.isLoadingTarefas = false))
+      .subscribe(tarefas => {
+        // Filtra apenas as pendentes e ordena por data (mais próximas primeiro)
+        this.tarefasPendentesHome = tarefas
+          .filter(t => !t.concluida)
+          .sort((a, b) => {
+            if (a.dataVencimento && b.dataVencimento) {
+              return new Date(a.dataVencimento).getTime() - new Date(b.dataVencimento).getTime();
+            }
+            if (a.dataVencimento) return -1; // Com data vêm primeiro
+            if (b.dataVencimento) return 1;
+            return 0;
+          });
+      });
+  }
+
+  // --- 6. COPIE A LÓGICA DE 'toggleConcluida' E 'deleteTarefa' ---
+  // (Adaptados para recarregar a lista local 'loadTarefasHome')
+
+  toggleConcluida(tarefa: Tarefa): void {
+    const novoStatus = !tarefa.concluida;
+    
+    this.tarefaService.updateTarefa(tarefa.id, { concluida: novoStatus })
+      .subscribe({
+        next: (tarefaAtualizada) => {
+          this.notificationService.showSuccess(`Tarefa ${novoStatus ? 'concluída' : 'marcada como pendente'}.`);
+          // Recarrega AMBAS as listas (Tarefas e Finanças, pois status mudou)
+          this.loadTarefasHome(); 
+          // Se uma tarefa paga/recebe algo, recalcular o dashboard é bom
+          this.fetchTodasContas(); // Recalcula o dashboard
+        },
+        error: (err) => {
+          this.notificationService.showError('Erro ao atualizar tarefa.');
+        }
+      });
+  }
+
+  deleteTarefa(tarefa: Tarefa): void {
+    // Reutilizando o Dialog de Confirmação que já criamos!
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: { 
+        title: 'Deletar Tarefa',
+        message: `Tem certeza que deseja deletar a tarefa "${tarefa.descricao}"?`,
+        confirmText: 'Deletar'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) {
+        this.tarefaService.deleteTarefa(tarefa.id)
+          .subscribe({
+            next: () => {
+              this.notificationService.showSuccess('Tarefa deletada.');
+              this.loadTarefasHome(); // Recarrega só a lista de tarefas
+            },
+            error: (err) => this.notificationService.showError('Erro ao deletar tarefa.')
+          });
+      }
+    });
+  }
 
  fetchTodasContas(): void {
    this.isLoading = true;

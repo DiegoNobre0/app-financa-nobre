@@ -19,11 +19,17 @@ const routes: Routes = [
     component: ProfileComponent,
     canActivate: [authGuard] // Protege a rota
   },
+  { 
+    path: 'tarefas', 
+    loadChildren: () => import('./tarefas/tarefas.module').then(m => m.TarefasModule),
+    canActivate: [authGuard] // Protege a rota
+  },
   {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full'
-  }  
+  } 
+  
 ];
 
 

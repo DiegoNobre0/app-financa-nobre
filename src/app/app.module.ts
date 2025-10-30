@@ -33,6 +33,8 @@ import { ConfirmDialogComponent } from './shared/confirm-dialog/confirm-dialog.c
 // --- LOCALE PT-BR PARA DATAS ---
 import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
+import { MatChipsModule } from '@angular/material/chips';
+import { TarefasPageComponent } from './tarefas/tarefas-page/tarefas-page.component';
 registerLocaleData(localePt);
 
 // --- FORMATO BRASILEIRO DE DATA ---
@@ -55,6 +57,7 @@ export const MY_DATE_FORMATS = {
     DialogContaFormComponent,
     ProfileComponent,
     ConfirmDialogComponent
+  
   ],
   imports: [
     BrowserModule,
@@ -83,7 +86,7 @@ export const MY_DATE_FORMATS = {
     NgChartsModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
-    
+    MatChipsModule
   ],
   providers: [
     { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { hasBackdrop: true } },

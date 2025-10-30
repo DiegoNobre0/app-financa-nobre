@@ -1,15 +1,18 @@
+// src/app/user.service.ts
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, tap, shareReplay } from 'rxjs/operators';
-import { AuthService } from './auth/auth.service'; // Para saber se está logado
+// 1. GARANTA QUE O AuthService NÃO está sendo importado aqui
+// import { AuthService } from './auth/auth.service'; // <--- REMOVA ESTA LINHA
 
-// Interface para os dados do usuário (pode expandir)
+// Interface para os dados do usuário
 export interface UserProfile {
   id: string;
   name: string;
   email: string;
-  notificationEmail?: string | null;
+  notificationEmails?: string[]; // (Já deve estar plural/array)
 }
 
 @Injectable({
@@ -17,30 +20,31 @@ export interface UserProfile {
 })
 export class UserService {
   private apiUrl = 'https://backend-finan-a.vercel.app';
-  //private apiUrl = 'http://localhost:3333'; 
-  
-  // Cache simples para os dados do usuário
+  // private apiUrl = 'http://localhost:3333';
   private currentUserSubject = new BehaviorSubject<UserProfile | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
   private userCache$: Observable<UserProfile | null> | null = null;
 
-  constructor(private http: HttpClient, private authService: AuthService) {
-    // Tenta carregar o usuário se já estiver logado ao iniciar o app
-    if (this.authService.isLoggedIn()) {
-      this.fetchUserProfile().subscribe();
-    }
-   }
+  // --- 2. CORREÇÃO NO CONSTRUCTOR ---
+  // Remova 'private authService: AuthService' daqui
+  constructor(private http: HttpClient) {
+    // A lógica 'if (this.authService.isLoggedIn())' também deve ser removida daqui
+    console.log('UserService instanciado.'); // Log para debug
+  }
 
-  // Busca o perfil do usuário logado (precisa de uma rota no backend!)
+  // Método para buscar o perfil (chamado pelo AuthService)
   fetchUserProfile(): Observable<UserProfile | null> {
-    // Usa cache para evitar chamadas repetidas
     if (!this.userCache$) {
+        console.log('Cache de usuário vazio, buscando na API (/users/me)...');
         this.userCache$ = this.http.get<UserProfile>(`${this.apiUrl}/users/me`).pipe(
-            tap(user => this.currentUserSubject.next(user)), // Atualiza o BehaviorSubject
-            shareReplay(1), // Cacheia o último valor emitido
+            tap(user => {
+                console.log('Usuário recebido da API:', user);
+                this.currentUserSubject.next(user);
+            }),
+            shareReplay(1),
             catchError(error => {
                 console.error("Erro ao buscar perfil:", error);
-                this.clearUser(); // Limpa em caso de erro
+                this.clearUser(); 
                 return of(null);
             })
         );
@@ -48,24 +52,24 @@ export class UserService {
     return this.userCache$;
   }
 
-  // Atualiza o perfil do usuário (precisa de uma rota no backend!)
+  // Método para atualizar o perfil
   updateUserProfile(data: Partial<UserProfile>): Observable<UserProfile> {
     return this.http.put<UserProfile>(`${this.apiUrl}/users/me`, data).pipe(
       tap(updatedUser => {
-        this.currentUserSubject.next(updatedUser); // Atualiza o BehaviorSubject
-        // Atualiza o cache (importante!)
+        this.currentUserSubject.next(updatedUser);
         this.userCache$ = of(updatedUser).pipe(shareReplay(1));
       }),
       catchError(error => {
         console.error("Erro ao atualizar perfil:", error);
-        throw error; // Relança o erro para o componente tratar
+        throw error;
       })
     );
   }
 
-  // Limpa os dados do usuário (usado no logout)
-  clearUser(): void {
+  // Limpa o cache (chamado pelo AuthService)
+  public clearUser(): void {
     this.currentUserSubject.next(null);
     this.userCache$ = null;
+    console.log('Cache de usuário limpo.');
   }
 }

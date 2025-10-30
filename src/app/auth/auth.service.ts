@@ -2,24 +2,27 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http'; // 1. Importe o HttpClient
 import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs'; // 2. Importe Observable
-import { catchError, map } from 'rxjs/operators'; // 3. Importe operadores
-
+import { catchError, map, tap } from 'rxjs/operators'; // 3. Importe operadores
+import { UserService } from '../user.service'; // 1. Importe o UserService
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
   private apiUrl = 'https://backend-finan-a.vercel.app';
- //private apiUrl = 'http://localhost:3333';
+  //private apiUrl = 'http://localhost:3333';
   private tokenKey = 'financa_token';
 
   // 4. Injete o HttpClient
-  constructor(private router: Router, private http: HttpClient) { }
+  constructor(
+    private router: Router,
+    private http: HttpClient,
+    private userService: UserService
+  ) { }
 
   // --- MÉTODOS DE API (Agora retornam Observable) ---
 
-  login(name: string, password: string): Observable<boolean> { // Recebe 'name'
-    // 1. ENVIA 'name' (em vez de 'email') no payload
+  login(name: string, password: string): Observable<boolean> {
     return this.http.post<any>(`${this.apiUrl}/login`, { name, password })
       .pipe(
         map(response => {
@@ -28,6 +31,13 @@ export class AuthService {
             return true;
           }
           return false;
+        }),
+        // 3. ADICIONE O 'tap' PARA BUSCAR O USUÁRIO APÓS LOGIN
+        tap(success => {
+          if (success) {
+            // Se o login teve sucesso, "prepara" o cache do UserService
+            this.userService.fetchUserProfile().subscribe();
+          }
         }),
         catchError(error => {
           console.error('Erro no login:', error);
@@ -69,8 +79,10 @@ export class AuthService {
     const token = this.getToken();
     return !!token;
   }
-  logout(): void {
+ logout(): void {
     localStorage.removeItem(this.tokenKey);
-    this.router.navigate(['/']);
+    // 4. LIMPA O CACHE DO USUÁRIO no logout
+    this.userService.clearUser(); 
+    this.router.navigate(['/auth/login']); // Navega DEPOIS de limpar
   }
 }

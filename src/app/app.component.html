@@ -5,6 +5,7 @@
     <mat-nav-list>
       <a mat-list-item routerLink="/home" (click)="sidenav.close()">Dashboard</a>
       <a mat-list-item routerLink="/profile" (click)="sidenav.close()">Meu Perfil</a>
+      <a mat-list-item routerLink="/tarefas" (click)="sidenav.close()">Tarefas</a>
       <a mat-list-item *ngIf="authService.isLoggedIn()" (click)="logout()">Sair</a> 
     </mat-nav-list>
   </mat-sidenav>

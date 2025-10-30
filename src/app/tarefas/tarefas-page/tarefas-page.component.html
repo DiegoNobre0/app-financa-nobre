@@ -1,0 +1,82 @@
+<div class="tarefas-container">
+  
+  <mat-card class="form-card">
+    <mat-card-title>Nova Tarefa</mat-card-title>
+    <mat-card-content>
+      <form [formGroup]="tarefaForm" (ngSubmit)="onSubmit()">
+        
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>O que precisa ser feito?</mat-label>
+          <input matInput formControlName="descricao" required>
+          <mat-error>Descrição é obrigatória</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Data de Vencimento (Opcional)</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="dataVencimento">
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="tarefaForm.invalid || isSubmitting" class="full-width">
+          <mat-icon>add</mat-icon> 
+          {{ isSubmitting ? 'Adicionando...' : 'Adicionar Tarefa' }}
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+<div class="list-container">
+    <h2>Pendentes ({{ tarefasPendentes.length }})</h2>
+    <mat-list *ngIf="tarefasPendentes.length > 0; else pendentesEmpty">
+      <mat-list-item *ngFor="let tarefa of tarefasPendentes" class="tarefa-item">
+        
+        <button mat-stroked-button 
+                color="warn" 
+                (click)="toggleConcluida(tarefa)" 
+                aria-label="Marcar tarefa como concluída"
+                matListItemLine> <mat-icon>radio_button_unchecked</mat-icon>
+          Pendente
+        </button>
+        <div matListItemTitle [class.concluida]="tarefa.concluida">{{ tarefa.descricao }}</div>
+        <div matListItemLine *ngIf="tarefa.dataVencimento" class="vencimento">
+          Vence em: {{ tarefa.dataVencimento | date:'dd/MM/yyyy' }}
+        </div>
+        <button mat-icon-button color="warn" (click)="deleteTarefa(tarefa)" aria-label="Deletar tarefa">
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+      </mat-list-item>
+    </mat-list>
+    <ng-template #pendentesEmpty>
+      <p class="empty-message">Nenhuma tarefa pendente. Ótimo trabalho!</p>
+    </ng-template>
+  </div>
+
+  <div class="list-container">
+    <h2>Concluídas ({{ tarefasConcluidas.length }})</h2>
+    <mat-list *ngIf="tarefasConcluidas.length > 0; else concluidasEmpty">
+      <mat-list-item *ngFor="let tarefa of tarefasConcluidas" class="tarefa-item concluida">
+        
+        <button mat-flat-button 
+                color="accent" 
+                (click)="toggleConcluida(tarefa)" 
+                aria-label="Marcar tarefa como pendente"
+                matListItemLine> 
+          <mat-icon>check_circle</mat-icon>
+          Concluída
+        </button>
+        <div matListItemTitle [class.concluida]="tarefa.concluida">{{ tarefa.descricao }}</div>
+        <div matListItemLine *ngIf="tarefa.dataVencimento" class="vencimento">
+          Concluída (Vencia em: {{ tarefa.dataVencimento | date:'dd/MM/yyyy' }})
+        </div>
+        <button mat-icon-button color="warn" (click)="deleteTarefa(tarefa)" aria-label="Deletar tarefa">
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+      </mat-list-item>
+    </mat-list>
+     <ng-template #concluidasEmpty>
+      <p class="empty-message">Nenhuma tarefa concluída ainda.</p>
+    </ng-template>
+  </div>
+  
+  </div>

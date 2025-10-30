@@ -1,0 +1,135 @@
+/* src/app/tarefas/tarefas-page/tarefas-page.component.scss */
+
+.tarefas-container {
+  padding: 16px; // Padding geral da página
+}
+
+/* Formulário de Adição */
+.form-card {
+  max-width: 600px;
+  margin: 0 auto 32px auto; // Centraliza o card e dá espaço abaixo
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+
+  mat-card-title {
+    text-align: center;
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .full-width { width: 100%; }
+  button mat-icon { margin-right: 8px; }
+}
+
+/* Listas de Tarefas */
+.list-container {
+  max-width: 800px;
+  margin: 0 auto 32px auto; // Centraliza as listas
+
+  h2 {
+    font-weight: 500;
+    color: var(--mat-mdc-theme-primary); // Usa a cor primária
+    border-bottom: 2px solid rgba(0,0,0,0.1);
+    padding-bottom: 8px;
+  }
+}
+
+.tarefa-item {
+  // Ajusta o layout interno do mat-list-item
+  ::ng-deep .mdc-list-item__content {
+    display: flex;
+    align-items: center;
+  }
+  
+  // Aumenta a área do checkbox
+  mat-checkbox {
+    margin-right: 16px;
+  }
+
+  // Título da tarefa
+  .mat-mdc-list-item-title {
+    flex-grow: 1; // Faz a descrição ocupar o espaço
+    font-size: 1rem;
+    color: #333;
+  }
+  
+  // Data de Vencimento
+  .vencimento {
+    font-size: 0.85em;
+    color: #777;
+    margin-right: 16px; // Espaço antes do botão deletar
+  }
+
+  // Estilo quando concluída
+  &.concluida {
+    .mat-mdc-list-item-title {
+      text-decoration: line-through; // Risca o texto
+      color: #888;
+    }
+    .vencimento {
+      color: #aaa;
+    }
+  }
+
+  // Botão Deletar (só aparece no hover - opcional)
+  button[mat-icon-button] {
+    // visibility: hidden; // Esconde por padrão
+    color: var(--mat-mdc-theme-warn); // Cor Terracota
+  }
+  // &:hover button[mat-icon-button] {
+  //   visibility: visible; // Mostra no hover
+  // }
+}
+
+.empty-message {
+  color: #888;
+  font-style: italic;
+  padding: 16px;
+  text-align: center;
+}
+
+.tarefa-item {
+  // Ajusta o layout interno
+  ::ng-deep .mdc-list-item__content {
+    display: flex;
+    align-items: center;
+  }
+  
+  // --- ESTILO AJUSTADO (Antes era mat-checkbox) ---
+  button[mat-icon-button] {
+    margin-right: 12px; // Espaço entre o botão de check e o texto
+  }
+  // ----------------------------------------------
+
+  // Título da tarefa
+  .mat-mdc-list-item-title {
+    flex-grow: 1; 
+    font-size: 1rem;
+    color: #333;
+  }
+  
+  // Data de Vencimento
+  .vencimento {
+    font-size: 0.85em;
+    color: #777;
+    margin-right: 16px; 
+  }
+
+  // Estilo quando concluída
+  &.concluida {
+    .mat-mdc-list-item-title {
+      text-decoration: line-through; 
+      color: #888;
+    }
+    .vencimento { color: #aaa; }
+  }
+
+  // Botão Deletar (agora seleciona apenas o último botão)
+  button[mat-icon-button]:last-of-type {
+    color: var(--mat-mdc-theme-warn); // Cor Terracota
+  }
+}

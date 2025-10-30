@@ -50,7 +50,7 @@ isLoading: boolean = false;
        this.router.navigate(['/auth/login']);
      } else {
        // Tenta pegar uma mensagem de erro mais específica (se o backend enviar)
-       this.errorMessage = 'Erro ao tentar cadastrar. Verifique os dados (o Login Principal pode já estar em uso).';
+       this.errorMessage = 'Erro ao tentar cadastrar. Verifique os dados (o Login Principal ou Email pode já estar em uso).';
      }
    }, error => {
      // Fallback para erros de conexão
