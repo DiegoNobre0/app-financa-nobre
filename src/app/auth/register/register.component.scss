@@ -7,7 +7,6 @@
   align-items: center;
   min-height: 90vh;
   padding: 20px;
-  // background-color: #f8f9fa; // Fundo cinza claro (opcional)
 }
 
 // Card (igual ao login)
@@ -20,14 +19,25 @@ mat-card {
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-// Logo (igual ao login)
+// --- ESTILO DO LOGO AJUSTADO ---
 .logo-placeholder {
   margin-bottom: 20px;
-  mat-icon {
+
+  // 1. Estilo para a imagem do logo
+  img.register-logo { // Classe específica para o logo do registro
+    max-width: 100px; // Mesmo tamanho do login
+    height: auto;
+    filter: none; // Cor original (azul) no fundo branco do card
+  }
+
+  // 2. Remove o estilo do ícone placeholder
+  /* mat-icon {
     font-size: 48px; width: 48px; height: 48px;
     color: var(--mat-mdc-theme-primary);
   }
+  */
 }
+// ------------------------------
 
 // Título (igual ao login)
 mat-card-title {
@@ -64,8 +74,8 @@ mat-card-content {
   mat-icon { font-size: 18px; height: 18px; width: 18px; }
 }
 
-// Link para Login (igual ao login, só muda a classe)
-.login-link { // Nome da classe diferente
+// Link para Login (igual ao login)
+.login-link {
   display: block; text-align: center; margin-top: 24px; padding-top: 16px;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
 
@@ -79,10 +89,5 @@ mat-card-content {
 
 // Ajuste Fino nos Inputs Outline (igual ao login)
 mat-form-field.mat-mdc-form-field {
-  // Borda padrão mais suave (opcional)
-  // ::ng-deep .mdc-notched-outline > * { border-color: rgba(0, 0, 0, 0.2); }
-  // Garante cor primária no foco
-  // &:focus-within { ::ng-deep .mdc-notched-outline > * { border-color: var(--mat-mdc-theme-primary) !important; } }
-  // Cor dos ícones
   mat-icon { color: rgba(0, 0, 0, 0.54); }
 }

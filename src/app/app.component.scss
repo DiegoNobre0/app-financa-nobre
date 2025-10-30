@@ -1,15 +1,88 @@
+/* src/app/app.component.scss */
+
+// Garante que o container principal ocupe toda a altura da tela
 .sidenav-container {
-  height: 100vh;
+  height: 100vh; 
 }
 
+// Define uma largura padrão para o menu lateral (Sidenav)
 mat-sidenav {
-  width: 250px;
+  width: 260px; // Você pode ajustar este valor
+  border-right: 1px solid rgba(0, 0, 0, 0.1); // Borda sutil
 }
 
+// Estiliza a toolbar DENTRO do menu lateral
+.sidenav-toolbar {
+  // Garante que a toolbar do sidenav tenha o fundo padrão (claro/branco)
+  background: white; 
+  color: rgba(0, 0, 0, 0.87); // Cor de texto padrão para fundos claros
+
+  // Estilo para o logo-wrapper dentro do sidenav
+  .logo-wrapper {
+     padding: 0 16px; // Alinhamento idêntico ao da toolbar principal
+  }
+
+  // Logo dentro do sidenav (fundo claro)
+  img.sidenav-logo {
+    height: 32px; // Tamanho do logo
+    width: auto;
+    filter: none; // <<< USA A COR ORIGINAL DO LOGO (Azul)
+  }
+}
+
+/* --- ESTILO DO LOGO (Base) --- */
+.logo-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px; // Espaço entre o logo e o texto
+  cursor: pointer;
+  text-decoration: none; // Remove sublinhado (caso 'routerLink' adicione)
+  color: inherit; // Herda a cor do pai (branco na toolbar, preto no sidenav)
+  outline: none; // Remove foco ao clicar
+  
+  span {
+    font-size: 1.2rem; // Tamanho do nome do app
+    font-weight: 500; // Peso (Montserrat Medium)
+    letter-spacing: 0.5px;
+    // A fonte (Montserrat) é aplicada globalmente pelo styles.scss
+  }
+}
+
+/* --- Logo na Toolbar Principal (Topo) --- */
+.toolbar-logo {
+  
+  img.toolbar-main-logo {
+    height: 32px;
+    width: auto;
+    
+    // --- IMPORTANTE ---
+    // Isto transforma seu logo (que é azul) em BRANCO
+    // para contrastar com a toolbar escura (primary color).
+    filter: brightness(0) invert(1);
+  }
+
+  // Texto "Nobre Finanças" na toolbar principal
+  .toolbar-logo-text {
+    // Esconde o texto em telas pequenas para economizar espaço
+    @media (max-width: 600px) {
+      display: none;
+    }
+  }
+}
+
+
+/* Classe 'spacer' (se não estiver global no styles.scss) */
 .spacer {
-  flex: 1 1 auto; // Empurra os itens da toolbar para a direita
+  flex: 1 1 auto;
 }
 
+/* Container do conteúdo principal (<router-outlet>) */
 .main-content {
-  padding: 20px;
+  // Adiciona padding para o conteúdo não ficar colado na toolbar
+  padding: 24px;
+  
+  // Padding menor em telas pequenas
+  @media (max-width: 600px) {
+    padding: 16px;
+  }
 }

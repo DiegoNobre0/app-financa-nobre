@@ -2,38 +2,30 @@
 @use '@angular/material' as mat;
 @use 'sass:map';
 
+// Inclui os estilos base e cores comuns do Material
 @include mat.core();
 
-// --- USANDO PALETAS NATIVAS DO MATERIAL COMO BASE ---
+// --- DEFINIÇÃO DE PALETAS (USANDO NATIVAS) ---
+// Vamos usar as paletas padrão mais próximas.
+// As cores reais serão definidas no styles.scss.
 
-// 1. Paleta PRIMÁRIA: Usaremos Blue Grey, focando nos tons escuros
-// A cor 900 do Blue Grey (#263238) é um azul acinzentado escuro, próximo do #0A2342
+// 1. Paleta PRIMÁRIA: Usando Blue Grey, tom 900
 $nobre-primary-palette: mat.define-palette(mat.$blue-grey-palette,
-  $default: 900, // Tom principal será o 900 (mais escuro)
-  $lighter: 700, // Tom mais claro usado em hovers, etc.
-  $darker: 900,  // Tom mais escuro pode ser o mesmo
-  $text: 50      // Cor do texto sobre a cor principal (tom mais claro da paleta)
+  $default: 900, $lighter: 700, $darker: 900, $text: 50
 );
 
-// 2. Paleta ACENTO: Usaremos Teal, focando no tom 500 (#009688) que é próximo do #2CA58D
+// 2. Paleta ACENTO: Usando Teal, tom 500
 $nobre-accent-palette: mat.define-palette(mat.$teal-palette,
-  $default: 500, // Tom principal padrão do Teal
-  $lighter: 300,
-  $darker: 700,
-  $text: 900   // Tom mais escuro para texto sobre tons claros de Teal
+  $default: 500, $lighter: 300, $darker: 700, $text: 900
 );
 
-// 3. Paleta WARN: Usaremos Deep Orange, focando em tons mais escuros como 700 (#E64A19), próximo do #D95B43
+// 3. Paleta WARN: Usando Deep Orange, tom 700
 $nobre-warn-palette: mat.define-palette(mat.$deep-orange-palette,
-  $default: 700, // Tom principal será o 700 (mais escuro)
-  $lighter: 400,
-  $darker: 900,
-  $text: 50    // Tom mais claro para texto sobre tons escuros de laranja
+  $default: 700, $lighter: 400, $darker: 900, $text: 50
 );
-
 // --- FIM DA DEFINIÇÃO DAS PALETAS ---
 
-// 4. Cria o TEMA LUZ (sem mudança)
+// 4. Cria o TEMA LUZ (código sem mudança)
 $nobre-financas-light-theme: mat.define-light-theme((
   color: (
     primary: $nobre-primary-palette,
@@ -42,20 +34,21 @@ $nobre-financas-light-theme: mat.define-light-theme((
   )
 ));
 
-// 5. Define a TIPOGRAFIA (sem mudança)
+// 5. Define a TIPOGRAFIA (código sem mudança)
 $nobre-typography-config: mat.define-typography-config(
-  $font-family: 'Roboto, sans-serif',
-  $headline-5: mat.define-typography-level(24px, 32px, 600, 'Montserrat', 0em),
-  $button: mat.define-typography-level(14px, 14px, 600, 'Montserrat', 0.0893em)
-  // ... outras customizações
+  $font-family: 'Roboto, sans-serif', 
+  $headline-5: mat.define-typography-level(24px, 32px, 600, 'Montserrat', 0em), 
+  $headline-6: mat.define-typography-level(20px, 32px, 500, 'Montserrat', 0.0075em), 
+  $subtitle-1: mat.define-typography-level(16px, 28px, 600, 'Montserrat', 0.0094em), 
+  $button: mat.define-typography-level(14px, 14px, 600, 'Montserrat', 0.0893em) 
 );
 
-// 6. Adiciona a tipografia ao TEMA LUZ (sem mudança)
+// 6. Adiciona a tipografia ao TEMA LUZ (código sem mudança)
 $nobre-financas-light-theme: mat.define-light-theme((
   color: (
     primary: $nobre-primary-palette,
     accent: $nobre-accent-palette,
     warn: $nobre-warn-palette,
   ),
-  typography: $nobre-typography-config
+  typography: $nobre-typography-config 
 ));

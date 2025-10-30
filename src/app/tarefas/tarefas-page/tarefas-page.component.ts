@@ -4,7 +4,8 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Tarefa, TarefaService } from '../tarefa.service';
 import { NotificationService } from '../../shared/notification.service';
 import { finalize } from 'rxjs/operators';
-
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog/confirm-dialog.component';
 @Component({
   selector: 'app-tarefas-page',
   templateUrl: './tarefas-page.component.html',
@@ -22,7 +23,8 @@ export class TarefasPageComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private tarefaService: TarefaService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -81,20 +83,33 @@ export class TarefasPageComponent implements OnInit {
         error: (err) => this.notificationService.showError('Erro ao atualizar tarefa.')
       });
   }
-
-  // 6. Método para deletar tarefa
+// --- MÉTODO deleteTarefa ATUALIZADO ---
   deleteTarefa(tarefa: Tarefa): void {
-    // (Não estamos usando o dialog de confirmação aqui, mas poderíamos)
-    if (confirm(`Tem certeza que deseja deletar a tarefa "${tarefa.descricao}"?`)) {
-      this.tarefaService.deleteTarefa(tarefa.id)
-        .subscribe({
-          next: () => {
-            this.notificationService.showSuccess('Tarefa deletada.');
-            // Recarrega as listas
-            this.loadTarefas(); 
-          },
-          error: (err) => this.notificationService.showError('Erro ao deletar tarefa.')
-        });
-    }
+    // 4. Configura o dialog
+    const dialogData: ConfirmDialogData = {
+      title: 'Deletar Tarefa',
+      message: `Tem certeza que deseja deletar a tarefa "${tarefa.descricao}"?`,
+      confirmText: 'Deletar'
+    };
+
+    // 5. Abre o dialog
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: dialogData
+    });
+
+    // 6. Escuta o resultado
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) { // Se o usuário confirmou
+        this.tarefaService.deleteTarefa(tarefa.id)
+          .subscribe({
+            next: () => {
+              this.notificationService.showSuccess('Tarefa deletada.');
+              this.loadTarefas(); // Recarrega as listas
+            },
+            error: (err) => this.notificationService.showError('Erro ao deletar tarefa.')
+          });
+      }
+    });
   }
 }

@@ -1,52 +1,84 @@
 // src/styles.scss
+
+// 1. Importa o namespace do Angular Material
 @use '@angular/material' as mat;
+// 2. Importa nosso arquivo de tema
 @use 'theme' as theme;
 
+// 3. Inclui o tema (baseado nas paletas nativas)
 @include mat.all-component-themes(theme.$nobre-financas-light-theme);
+
+// 4. Inclui a tipografia
 @include mat.all-component-typographies(theme.$nobre-typography-config);
 
+// --- **** 5. SOBRESCRITA PRÁTICA DAS CORES **** ---
+// Aqui definimos as cores da SUA MARCA, sobrescrevendo as do tema
+:root {
+  // Cor Primária (Azul Petróleo Escuro)
+  --mat-mdc-theme-primary: #0A2342;
+  --mat-mdc-theme-on-primary: #FFFFFF; // Texto sobre o primário
+
+  // Cor de Acento (Teal)
+  --mat-mdc-theme-accent: #2CA58D;
+  --mat-mdc-theme-on-accent: #FFFFFF; // Texto sobre o acento
+
+  // Cor de Aviso (Terracota)
+  --mat-mdc-theme-warn: #D95B43;
+  --mat-mdc-theme-on-warn: #FFFFFF; // Texto sobre o aviso
+}
+// --- ****************************************** ---
+
+
+// 6. Estilos Globais
 :root {
   font-family: mat.font-family(theme.$nobre-typography-config);
 }
 html, body { height: 100%; margin: 0; }
+
 body {
+  // Usa as variáveis CSS padrão do Material (que agora são afetadas pelos overrides acima)
   background-color: var(--mat-app-background-color);
   color: var(--mat-app-text-color);
 }
+
 .spacer { flex: 1 1 auto; }
-.success-message { color: var(--mat-mdc-theme-accent); /* ... */ }
-.error-message { color: var(--mat-mdc-theme-warn); /* ... */ }
-// ... other global styles
+
+// Mensagens de feedback (agora usarão as cores de :root)
+.success-message {
+  color: var(--mat-mdc-theme-accent);
+  /* ... (outros estilos de .success-message) ... */
+}
+.error-message {
+  color: var(--mat-mdc-theme-warn);
+  /* ... (outros estilos de .error-message) ... */
+}
 
 /* --- ESTILOS PARA MatSnackBar --- */
-// (Adapte as cores se desejar)
-
 .snackbar-success {
-  .mdc-snackbar__surface { // Seletor interno do Material MDC
-    background-color: #4CAF50 !important; // Verde sucesso
-    color: white !important;
+  .mdc-snackbar__surface {
+    background-color: var(--mat-mdc-theme-accent) !important; // Usa a cor de acento
+    color: var(--mat-mdc-theme-on-accent) !important; // Cor do texto sobre o acento (branco)
   }
-  .mat-mdc-button.mat-mdc-snack-bar-action { // Estilo do botão 'Fechar'
-    color: white !important;
+  .mat-mdc-button.mat-mdc-snack-bar-action { 
+    color: var(--mat-mdc-theme-on-accent) !important;
   }
 }
-
 .snackbar-error {
   .mdc-snackbar__surface {
-    background-color: var(--mat-mdc-theme-warn) !important; // Usa a cor Warn (Terracota)
-    color: white !important; // Ou a cor de contraste definida no tema
+    background-color: var(--mat-mdc-theme-warn) !important; // Usa a cor de aviso
+    color: var(--mat-mdc-theme-on-warn) !important; // Cor do texto sobre o aviso (branco)
   }
    .mat-mdc-button.mat-mdc-snack-bar-action { 
-    color: white !important; // Ou a cor de contraste
+    color: var(--mat-mdc-theme-on-warn) !important; 
   }
 }
-
 .snackbar-warning {
    .mdc-snackbar__surface {
     background-color: #FFC107 !important; // Amarelo aviso
-    color: rgba(black, 0.87) !important; // Texto escuro para contraste
+    color: rgba(black, 0.87) !important; // Texto escuro
   }
    .mat-mdc-button.mat-mdc-snack-bar-action { 
     color: rgba(black, 0.87) !important; 
   }
 }
+// ... (seus outros estilos globais)
