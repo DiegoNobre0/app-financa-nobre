@@ -11,6 +11,7 @@ import { finalize, Observable } from 'rxjs'; // Importar Observable
 import { NotificationService } from '../shared/notification.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../shared/confirm-dialog/confirm-dialog.component';
 import { Tarefa, TarefaService } from '../tarefas/tarefa.service';
+import DataLabelsPlugin from 'chartjs-plugin-datalabels'; // Opcional, para valores no gráfico
 
 @Component({
  selector: 'app-home',
@@ -20,26 +21,90 @@ import { Tarefa, TarefaService } from '../tarefas/tarefa.service';
 export class HomeComponent implements OnInit, AfterViewInit {
 
  // --- Variáveis do Gráfico de Pizza ---
- public pieChartOptions: ChartConfiguration['options'] = {
-   responsive: true,
-   plugins: {
-     legend: { display: true, position: 'top' },
-   },
- };
+// --- GRÁFICO DE PIZZA (Despesas) ATUALIZADO ---
+public pieChartOptions: ChartConfiguration<'doughnut'>['options'] = { 
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '70%', // AGORA O 'cutout' É RECONHECIDO
+    plugins: {
+      legend: {
+        display: true,
+        position: 'right', 
+        labels: {
+          boxWidth: 12,
+          font: { size: 12 }
+        }
+      },
+      tooltip: { 
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        titleFont: { size: 14 },
+        bodyFont: { size: 12 },
+        callbacks: {
+          label: (context) => {
+            const label = context.label || '';
+            const value = context.raw as number;
+            const formattedValue = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+            return ` ${label}: ${formattedValue}`;
+          }
+        }
+      },
+      //Opcional: Para mostrar valores DENTRO do gráfico (requer 'npm install chartjs-plugin-datalabels')
+      datalabels: {
+        formatter: (value, ctx) => {
+          let sum = 0;
+          let dataArr = ctx.chart.data.datasets[0].data;
+          dataArr.map(data => sum += (data as number));
+          let percentage = (value*100 / sum).toFixed(1)+"%";
+          return percentage;
+        },
+        color: '#fff',
+      }
+    }
+  };
  public pieChartData: ChartData<'doughnut'> = {
    labels: ['Carregando...'],
    datasets: [{ data: [1] }]
  };
  // ---------------------------
 
- // --- Variáveis do Gráfico de Barras ---
- public barChartOptions: ChartConfiguration['options'] = {
-   responsive: true,
-   scales: { x: {}, y: { min: 0 } },
-   plugins: {
-     legend: { display: true, position: 'top' },
-   }
- };
+// --- GRÁFICO DE BARRAS (Receita/Despesa) ATUALIZADO ---
+  public barChartOptions: ChartConfiguration['options'] = {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: {
+        grid: { display: false }, // Remove linhas de grade verticais
+        ticks: { font: { size: 12 } }
+      },
+      y: {
+        min: 0,
+        grid: {
+          color: 'rgba(0, 0, 0, 0.05)' // Linhas de grade horizontais mais suaves
+        },
+        ticks: { font: { size: 12 } }
+      }
+    },
+    elements: {
+      bar: {
+        borderRadius: 4, // --- Barras arredondadas ---
+        borderSkipped: false, // Garante que todos os lados sejam arredondados
+      }
+    },
+    plugins: {
+      legend: { display: true, position: 'bottom' }, // Legenda abaixo
+      tooltip: { // Tooltips customizados
+         backgroundColor: 'rgba(0, 0, 0, 0.8)',
+         callbacks: {
+           label: (context) => {
+            const label = context.dataset.label || '';
+            const value = context.raw as number;
+            const formattedValue = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+            return ` ${label}: ${formattedValue}`;
+           }
+         }
+      }
+    }
+  };
  public barChartData: ChartData<'bar'> = {
    labels: ['Carregando...'],
    datasets: [
@@ -47,10 +112,45 @@ export class HomeComponent implements OnInit, AfterViewInit {
      { data: [], label: 'Despesas Pagas', backgroundColor: 'rgba(255, 99, 132, 0.8)' }
    ]
  };
- public lineChartOptions: ChartConfiguration['options'] = {
+// --- GRÁFICO DE LINHA (Evolução Saldo) ATUALIZADO ---
+  public lineChartOptions: ChartConfiguration['options'] = {
     responsive: true,
-    scales: { x: {}, y: {} }, // Eixo Y pode ser negativo
-    plugins: { legend: { display: false } } // Legenda simples
+    maintainAspectRatio: false,
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { font: { size: 12 } }
+      },
+      y: {
+        grid: { color: 'rgba(0, 0, 0, 0.05)' },
+        ticks: { font: { size: 12 } }
+      }
+    },
+    elements: {
+      line: {
+        tension: 0.4, // --- Linha curvada (suave) ---
+        borderColor: '#0A2342' // Cor primária do tema
+      },
+      point: { // Estilo dos pontos
+        radius: 3,
+        backgroundColor: '#0A2342',
+        hoverRadius: 6
+      }
+    },
+    plugins: {
+      legend: { display: false }, // Sem legenda para gráfico de linha único
+      tooltip: {
+         backgroundColor: 'rgba(0, 0, 0, 0.8)',
+         callbacks: {
+           label: (context) => {
+            const label = 'Saldo';
+            const value = context.raw as number;
+            const formattedValue = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+            return ` ${label}: ${formattedValue}`;
+           }
+         }
+      }
+    }
   };
   public lineChartData: ChartData<'line'> = {
     labels: [],
@@ -203,27 +303,21 @@ fetchSaldoEvolucao(): void {
   }
 
   atualizarGraficoLinha(saldoPontos: { data: string, saldo: number }[]): void {
-    if (!saldoPontos || saldoPontos.length === 0) {
-      this.lineChartData = { labels: ['Sem dados'], datasets: [{ data: [], label: 'Saldo' }] };
-      return;
-    }
+    if (!saldoPontos || saldoPontos.length === 0) { /* ... */ }
     
-    // Formata as datas para exibição (DD/MM)
-    const labels = saldoPontos.map(p => {
-        const date = new Date(p.data + 'T00:00:00'); // Adiciona T00 para evitar problemas de timezone
-        return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-    });
+    const labels = saldoPontos.map(p => { /* ... */ });
     const data = saldoPontos.map(p => p.saldo);
 
+    // Atualiza os dados
     this.lineChartData = {
       labels: labels,
       datasets: [{ 
         data: data, 
         label: 'Saldo Acumulado', 
         fill: 'origin', 
-        borderColor: 'rgb(54, 162, 235)',
-        backgroundColor: 'rgba(54, 162, 235, 0.3)',
-        tension: 0.1 
+        borderColor: '#0A2342', // Cor Primária
+        backgroundColor: 'rgba(10, 35, 66, 0.1)', // Cor primária com transparência
+        tension: 0.4 // Garante a curva
       }]
     };
   }
