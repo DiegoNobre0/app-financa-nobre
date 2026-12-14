@@ -1,61 +1,88 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs/operators';
+import { getApiErrorMessage } from '../../core/format-utils';
 import { AuthService } from '../auth.service';
+import { NotificationService } from '../../shared/notification.service';
 
 @Component({
- selector: 'app-register',
- templateUrl: './register.component.html',
- styleUrls: ['./register.component.scss']
+  selector: 'app-register',
+  templateUrl: './register.component.html',
+  styleUrls: ['./register.component.scss'],
 })
 export class RegisterComponent implements OnInit {
+  registerForm!: FormGroup;
+  mode: 'CREATE_FAMILY' | 'JOIN_FAMILY' = 'CREATE_FAMILY';
+  errorMessage: string | null = null;
+  isLoading = false;
 
- registerForm!: FormGroup;
- errorMessage: string | null = null;
-isLoading: boolean = false;
- constructor(
-   private fb: FormBuilder,
-   private authService: AuthService,
-   private router: Router
- ) { }
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private notificationService: NotificationService
+  ) {}
 
- ngOnInit(): void {
-   this.registerForm = this.fb.group({
-     // 1. AJUSTE: Renomeado para refletir o uso como "Login/Nome da Família"
-     name: ['', [Validators.required]], // Mapeia para 'name' no backend
-     // Email principal (para login)
-     email: ['', [Validators.required, Validators.email]], 
-     // 2. ADICIONADO: Email secundário (opcional, só para notificações)
-     email2: ['', [Validators.email]], // Mapeia para 'initialNotificationEmail'
-     // Senha
-     password: ['', [Validators.required, Validators.minLength(6)]] 
-   });
- }
+  ngOnInit(): void {
+    const inviteFromUrl = this.route.snapshot.queryParamMap.get('invite') || '';
+    if (inviteFromUrl) {
+      this.mode = 'JOIN_FAMILY';
+    }
 
- onSubmit(): void {
-   if (this.registerForm.invalid) {
-     // Marca campos como tocados para exibir erros de validação se necessário
-     this.registerForm.markAllAsTouched();
-     return;
-   }
+    this.registerForm = this.fb.group({
+      displayName: ['', [Validators.required]],
+      name: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      familyName: ['Família Nobre'],
+      inviteCode: [inviteFromUrl],
+    });
+  }
 
-   this.errorMessage = null;
-   // 3. Pega o valor do novo campo email2
-   const { name, email, password, email2 } = this.registerForm.value;
+  public onModeChange(value: unknown): void {
+    this.mode = value === 'JOIN_FAMILY' ? 'JOIN_FAMILY' : 'CREATE_FAMILY';
+    this.errorMessage = null;
+  }
 
-   // 4. Passa o email2 para o serviço
-   this.authService.register(name, email, password, email2 || null).subscribe(success => {
-     if (success) {
-       alert('Cadastro realizado com sucesso! Faça o login com seu Login.');
-       this.router.navigate(['/auth/login']);
-     } else {
-       // Tenta pegar uma mensagem de erro mais específica (se o backend enviar)
-       this.errorMessage = 'Erro ao tentar cadastrar. Verifique os dados (o Login Principal ou Email pode já estar em uso).';
-     }
-   }, error => {
-     // Fallback para erros de conexão
-     this.errorMessage = 'Erro de conexão com o servidor.';
-     console.error(error);
-   });
- }
+  public onSubmit(): void {
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      return;
+    }
+
+    const v = this.registerForm.value;
+    if (this.mode === 'JOIN_FAMILY' && !String(v.inviteCode || '').trim()) {
+      this.errorMessage = 'Informe o código de convite da família.';
+      return;
+    }
+
+    this.errorMessage = null;
+    this.isLoading = true;
+
+    this.authService
+      .register({
+        name: v.name,
+        displayName: v.displayName,
+        email: v.email,
+        password: v.password,
+        ...(this.mode === 'JOIN_FAMILY'
+          ? { inviteCode: String(v.inviteCode).trim().toUpperCase() }
+          : { familyName: v.familyName || `Família ${v.displayName}` }),
+      })
+      .pipe(finalize(() => (this.isLoading = false)))
+      .subscribe({
+        next: () => {
+          this.notificationService.showSuccess('Cadastro concluído! Faça login para entrar.');
+          void this.router.navigate(['/auth/login']);
+        },
+        error: (err) => {
+          this.errorMessage = getApiErrorMessage(
+            err,
+            'Não foi possível concluir o cadastro. Verifique os dados.'
+          );
+        },
+      });
+  }
 }

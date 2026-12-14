@@ -1,108 +1,93 @@
-/* src/app/auth/login/login.component.scss */
-
-.login-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 90vh;
-  padding: 20px;
-  // background-color: #f8f9fa; // Fundo cinza claro (opcional)
+.auth-content {
+  --background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
 }
 
-mat-card {
-  width: 100%;
-  max-width: 400px;
-  padding: 32px 24px;
+.auth-wrapper {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.auth-card {
+  padding: 26px 20px;
+}
+
+.brand-header {
   text-align: center;
-  border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); 
-}
+  margin-bottom: 18px;
 
-// --- ESTILO DO LOGO AJUSTADO ---
-.logo-placeholder {
-  margin-bottom: 20px;
-  
-  // 1. Estilo para a imagem do logo
-  img.login-logo {
-    max-width: 100px; // Defina o tamanho que achar melhor
-    height: auto;
-    filter: none; // Garante que a cor original (azul) seja usada no fundo branco do card
+  .brand-logo {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    margin-bottom: 10px;
   }
 
-  // 2. Remove o estilo do ícone placeholder (que não existe mais)
-  /* mat-icon {
-    font-size: 48px;
-    width: 48px;
-    height: 48px;
-    color: var(--mat-mdc-theme-primary); 
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #0f172a;
   }
-  */
-}
-// ------------------------------
 
-mat-card-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin-bottom: 24px;
-}
-
-mat-card-content {
-  form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px; 
+  p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--app-muted);
   }
 }
 
-.full-width {
-  width: 100%;
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.submit-button {
-  padding: 12px 0; 
-  font-size: 1rem;
-  margin-top: 8px;
+.auth-inputs {
+  margin: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
 }
 
-.error-message {
+.auth-error {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  color: var(--mat-mdc-theme-warn);
-  background-color: rgba(217, 91, 67, 0.1); 
-  border: 1px solid var(--mat-mdc-theme-warn);
-  border-radius: 4px;
-  padding: 10px;
-  margin-bottom: 16px;
-  font-size: 0.9em;
-  mat-icon { font-size: 18px; height: 18px; width: 18px; }
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+
+  ion-icon {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
 }
 
-.register-link {
-  display: block; 
+.btn-spinner {
+  margin-right: 8px;
+  width: 18px;
+  height: 18px;
+}
+
+.auth-footer {
+  margin-top: 18px;
   text-align: center;
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08); 
+  font-size: 0.86rem;
+  color: var(--app-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 
   a {
-    color: var(--mat-mdc-theme-primary);
+    color: #0ea5e9;
+    font-weight: 700;
     text-decoration: none;
-    font-size: 0.9em;
-    strong {
-      color: var(--mat-mdc-theme-accent);
-      font-weight: 600;
-    }
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-}
-
-// Ajustes dos campos (sem mudança)
-mat-form-field.mat-mdc-form-field {
-  mat-icon {
-   color: rgba(0, 0, 0, 0.54);
   }
 }

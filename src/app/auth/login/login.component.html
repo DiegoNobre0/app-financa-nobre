@@ -1,57 +1,73 @@
-<div class="login-container">
- <mat-card>
-   
-   <div class="logo-placeholder" aria-hidden="true">
-         <img src="../../../assets/nobrefinancalogo.png" alt="Nobre Finanças Logo" class="login-logo">
-   </div>
+<ion-content class="auth-content">
+  <div class="auth-wrapper">
+    <app-ios-install-banner></app-ios-install-banner>
 
-   <mat-card-title>Login</mat-card-title>
-   
-   <mat-card-content>
-     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <div class="auth-card app-card">
+      <div class="brand-header">
+        <img src="assets/nobrefinancalogo.png" alt="Finanças Nobre" class="brand-logo" />
+        <h1>Finanças da Casa</h1>
+        <p>Entre com seu login individual conectado à família</p>
+      </div>
 
-       <mat-form-field appearance="outline" class="full-width">
-         <mat-label>Nome de Usuário</mat-label> 
-         <input matInput 
-                 type="text" 
-                 placeholder="Ex: FamiliaNobre" 
-                 formControlName="name"
-                 required> 
-         <mat-icon matSuffix>person</mat-icon>
-         <mat-error *ngIf="loginForm.get('name')?.hasError('required') && loginForm.get('name')?.touched">
-           Nome de usuário é obrigatório
-         </mat-error>
-       </mat-form-field>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+        <ion-list inset="true" class="auth-inputs">
+          <ion-item>
+            <ion-input
+              label="Usuário ou e-mail"
+              labelPlacement="stacked"
+              type="text"
+              placeholder="Ex: diego ou seu@email.com"
+              formControlName="identifier"
+              autocomplete="username">
+            </ion-input>
+          </ion-item>
 
-       <mat-form-field appearance="outline" class="full-width">
-         <mat-label>Senha</mat-label>
-         <input matInput 
-                 type="password" 
-                 formControlName="password"
-                 required>
-         <mat-icon matSuffix>lock</mat-icon>
-         <mat-error *ngIf="loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched">
-           Senha é obrigatória
-         </mat-error>
-       </mat-form-field>
+          <ion-item>
+            <ion-input
+              label="Senha"
+              labelPlacement="stacked"
+              [type]="showPassword ? 'text' : 'password'"
+              placeholder="Sua senha"
+              formControlName="password"
+              autocomplete="current-password">
+            </ion-input>
+            <ion-button
+              slot="end"
+              fill="clear"
+              type="button"
+              (click)="showPassword = !showPassword"
+              aria-label="Mostrar senha">
+              <ion-icon slot="icon-only" [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </ion-button>
+          </ion-item>
 
-       <div *ngIf="errorMessage" class="error-message">
-         <mat-icon>warning</mat-icon>
-         <span>{{ errorMessage }}</span>
-       </div>
+          <ion-item lines="none">
+            <ion-toggle formControlName="rememberMe" justify="space-between">
+              Manter conectado
+            </ion-toggle>
+          </ion-item>
+        </ion-list>
 
-       <button mat-raised-button 
-                 color="primary" 
-                 class="full-width submit-button"
-                 type="submit" 
-                 [disabled]="loginForm.invalid || isLoading"> 
-         {{ isLoading ? 'Entrando...' : 'Entrar' }}
-       </button>
-     </form>
-   </mat-card-content>
+        <div class="auth-error" *ngIf="errorMessage">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
 
-   <mat-card-actions class="register-link">
-     <a routerLink="/auth/register">Não tem uma conta? <strong>Cadastre-se</strong></a>
-   </mat-card-actions>
- </mat-card>
-</div>
+        <ion-button
+          expand="block"
+          shape="round"
+          type="submit"
+          [disabled]="loginForm.invalid || isLoading">
+          <ion-spinner *ngIf="isLoading" name="crescent" class="btn-spinner"></ion-spinner>
+          <span>{{ isLoading ? 'Entrando...' : 'Entrar' }}</span>
+        </ion-button>
+      </form>
+
+      <div class="auth-footer">
+        <a routerLink="/auth/forgot-password">Esqueci meu login ou senha</a>
+        <span>Ainda não tem acesso?</span>
+        <a routerLink="/auth/register">Criar conta ou entrar com convite</a>
+      </div>
+    </div>
+  </div>
+</ion-content>

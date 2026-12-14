@@ -1,0 +1,74 @@
+.sheet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.amount-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+}
+
+.currency-prefix {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--app-muted);
+}
+
+.amount-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f172a;
+  width: 170px;
+  text-align: left;
+}
+
+.form-list {
+  margin: 0;
+}
+
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.block-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--app-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-left: 4px;
+}
+
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  ion-chip {
+    margin: 0;
+    font-size: 0.82rem;
+    height: 32px;
+  }
+}
+
+.freq-hint {
+  margin: 4px 4px 0;
+  font-size: 0.8rem;
+  color: var(--app-muted);
+}
+
+.submit-footer {
+  padding: 6px 0 20px;
+}

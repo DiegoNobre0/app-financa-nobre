@@ -1,0 +1,82 @@
+<ion-split-pane contentId="tabs-main" when="(min-width: 992px)">
+  <ion-menu contentId="tabs-main" class="desktop-sidebar">
+    <ion-content>
+      <div class="sidebar-brand">
+        <img src="assets/nobrefinancalogo.png" alt="Finanças Nobre" />
+        <div>
+          <strong>{{ (userService.currentUser$ | async)?.family?.name || 'Finanças Nobre' }}</strong>
+          <span>{{ (userService.currentUser$ | async)?.displayName || 'Conta Família' }}</span>
+        </div>
+      </div>
+
+      <div class="sidebar-cta">
+        <ion-button expand="block" shape="round" (click)="openQuickAdd()">
+          <ion-icon slot="start" name="add"></ion-icon>
+          Novo Lançamento
+        </ion-button>
+      </div>
+
+      <ion-list lines="none" class="sidebar-nav">
+        <ion-item button="true" routerLink="/tabs/home" routerLinkActive="nav-active" detail="false">
+          <ion-icon slot="start" name="home-outline"></ion-icon>
+          <ion-label>Início</ion-label>
+        </ion-item>
+        <ion-item button="true" routerLink="/tabs/lancamentos" routerLinkActive="nav-active" detail="false">
+          <ion-icon slot="start" name="wallet-outline"></ion-icon>
+          <ion-label>Contas & Extrato</ion-label>
+        </ion-item>
+        <ion-item button="true" routerLink="/tabs/planejamento" routerLinkActive="nav-active" detail="false">
+          <ion-icon slot="start" name="pie-chart-outline"></ion-icon>
+          <ion-label>Fixas & Orçamentos</ion-label>
+        </ion-item>
+        <ion-item button="true" routerLink="/tabs/tarefas" routerLinkActive="nav-active" detail="false">
+          <ion-icon slot="start" name="checkbox-outline"></ion-icon>
+          <ion-label>Tarefas da Casa</ion-label>
+        </ion-item>
+        <ion-item button="true" routerLink="/tabs/familia" routerLinkActive="nav-active" detail="false">
+          <ion-icon slot="start" name="people-outline"></ion-icon>
+          <ion-label>Casa & Push</ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-content>
+
+    <ion-footer>
+      <ion-item button="true" lines="none" (click)="logout()" detail="false">
+        <ion-icon slot="start" name="log-out-outline" color="danger"></ion-icon>
+        <ion-label color="danger">Sair</ion-label>
+      </ion-item>
+    </ion-footer>
+  </ion-menu>
+
+  <div class="ion-page" id="tabs-main">
+    <ion-tabs>
+      <ion-tab-bar slot="bottom" class="mobile-tab-bar">
+        <ion-tab-button tab="home">
+          <ion-icon name="home-outline"></ion-icon>
+          <ion-label>Início</ion-label>
+        </ion-tab-button>
+
+        <ion-tab-button tab="lancamentos">
+          <ion-icon name="wallet-outline"></ion-icon>
+          <ion-label>Contas</ion-label>
+        </ion-tab-button>
+
+        <ion-tab-button (click)="openQuickAdd()" class="quick-add-tab">
+          <div class="fab-pill">
+            <ion-icon name="add"></ion-icon>
+          </div>
+        </ion-tab-button>
+
+        <ion-tab-button tab="planejamento">
+          <ion-icon name="pie-chart-outline"></ion-icon>
+          <ion-label>Planejar</ion-label>
+        </ion-tab-button>
+
+        <ion-tab-button tab="familia">
+          <ion-icon name="people-outline"></ion-icon>
+          <ion-label>Casa</ion-label>
+        </ion-tab-button>
+      </ion-tab-bar>
+    </ion-tabs>
+  </div>
+</ion-split-pane>

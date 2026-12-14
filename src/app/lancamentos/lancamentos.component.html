@@ -1,0 +1,143 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Contas & Extrato</ion-title>
+    <app-header-actions slot="end"></app-header-actions>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content pullingText="Puxe para atualizar"></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-shell">
+    <div class="month-row">
+      <div class="month-nav">
+        <ion-button fill="clear" size="small" (click)="changeMonth(-1)">
+          <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+        </ion-button>
+        <strong>{{ allMonths ? 'Todos os meses' : (mesLabel | titlecase) }}</strong>
+        <ion-button fill="clear" size="small" (click)="changeMonth(1)">
+          <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
+        </ion-button>
+      </div>
+      <ion-chip [outline]="!allMonths" color="primary" (click)="toggleAllMonths()">
+        <ion-label>Tudo</ion-label>
+      </ion-chip>
+    </div>
+
+    <ion-searchbar
+      placeholder="Buscar por descrição ou categoria"
+      [debounce]="150"
+      (ionInput)="onSearch($event.detail.value)"
+      class="search-input">
+    </ion-searchbar>
+
+    <div class="chips-scroll">
+      <ion-chip [outline]="!isShowingAllFilters" color="primary" (click)="resetAllFilters()">Todos</ion-chip>
+      <ion-chip [outline]="statusFilter !== 'PENDENTE'" color="warning" (click)="setStatus('PENDENTE')">Pendentes</ion-chip>
+      <ion-chip [outline]="statusFilter !== 'PAGO'" color="success" (click)="setStatus('PAGO')">Pagos</ion-chip>
+      <ion-chip [outline]="tipoFilter !== 'EXPENSE'" color="danger" (click)="setTipo(tipoFilter === 'EXPENSE' ? 'ALL' : 'EXPENSE')">Despesas</ion-chip>
+      <ion-chip [outline]="tipoFilter !== 'INCOME'" color="success" (click)="setTipo(tipoFilter === 'INCOME' ? 'ALL' : 'INCOME')">Receitas</ion-chip>
+      <ion-chip [outline]="originFilter !== 'FIXA'" color="secondary" (click)="setOrigin('FIXA')">Fixas</ion-chip>
+      <ion-chip [outline]="originFilter !== 'PARCELADA'" color="secondary" (click)="setOrigin('PARCELADA')">Parceladas</ion-chip>
+    </div>
+
+    <ion-segment
+      [value]="scopeFilter"
+      (ionChange)="onScopeChange($event.detail.value)"
+      scrollable="true"
+      class="scope-seg">
+      <ion-segment-button value="ALL"><ion-label>Todos</ion-label></ion-segment-button>
+      <ion-segment-button value="CASA"><ion-label>Casa</ion-label></ion-segment-button>
+      <ion-segment-button *ngFor="let m of members" [value]="m.id">
+        <ion-label>{{ m.displayName || m.name }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <div class="totals-strip app-card">
+      <div>
+        <span>Entradas</span>
+        <strong class="money-val income">{{ totalEntradas | moneyMask: (privacy.isHidden$ | async) }}</strong>
+      </div>
+      <div>
+        <span>Saídas</span>
+        <strong class="money-val expense">{{ totalSaidas | moneyMask: (privacy.isHidden$ | async) }}</strong>
+      </div>
+      <div>
+        <span>Líquido</span>
+        <strong class="money-val">{{ (totalEntradas - totalSaidas) | moneyMask: (privacy.isHidden$ | async) }}</strong>
+      </div>
+    </div>
+
+    <div class="app-card" *ngIf="isLoading">
+      <ion-skeleton-text [animated]="true" style="height: 58px; margin-bottom: 8px;"></ion-skeleton-text>
+      <ion-skeleton-text [animated]="true" style="height: 58px; margin-bottom: 8px;"></ion-skeleton-text>
+      <ion-skeleton-text [animated]="true" style="height: 58px;"></ion-skeleton-text>
+    </div>
+
+    <div class="app-card" *ngIf="!isLoading">
+      <div class="empty-state" *ngIf="filtradas.length === 0">
+        <ion-icon name="wallet-outline"></ion-icon>
+        <p>Nenhum lançamento encontrado para os filtros selecionados.</p>
+      </div>
+
+      <ion-list lines="full" *ngIf="filtradas.length > 0" class="clean-list">
+        <ion-item-sliding *ngFor="let conta of filtradas">
+          <ion-item-options side="start">
+            <ion-item-option
+              [color]="conta.pagamento ? 'warning' : 'success'"
+              (click)="contaActions.togglePagamento(conta)">
+              <ion-icon slot="icon-only" name="checkmark"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+
+          <ion-item button="true" detail="false" (click)="contaActions.openEdit(conta)">
+            <div class="cat-bubble" slot="start">{{ getCategoryEmoji(conta.categoria) }}</div>
+            <ion-label>
+              <h3>{{ conta.descricao }}</h3>
+              <p>
+                {{ conta.dataRegistro | date: 'dd/MM/yyyy' : 'UTC' }} • {{ conta.categoria }}
+              </p>
+              <div class="tags-line">
+                <span class="member-pill">
+                  <span class="member-dot" [style.background]="getMemberColor(conta)"></span>
+                  {{ getMemberLabel(conta) }}
+                </span>
+                <ion-badge color="light" *ngIf="conta.recorrenciaId">Fixa</ion-badge>
+                <ion-badge color="light" *ngIf="conta.isParcelado">
+                  {{ conta.parcelaAtual }}/{{ conta.parcelasTotal }}
+                </ion-badge>
+              </div>
+            </ion-label>
+
+            <div slot="end" class="item-end">
+              <strong
+                class="money-val"
+                [class.income]="conta.tipoCadastro === 'INCOME'"
+                [class.expense]="conta.tipoCadastro === 'EXPENSE'">
+                {{ conta.tipoCadastro === 'INCOME' ? '+' : '-' }}
+                {{ conta.valor | moneyMask: (privacy.isHidden$ | async) }}
+              </strong>
+              <ion-badge
+                [color]="conta.pagamento ? 'success' : 'warning'"
+                (click)="$event.stopPropagation(); contaActions.togglePagamento(conta)"
+                class="status-pill">
+                {{ conta.pagamento ? (conta.tipoCadastro === 'INCOME' ? 'Recebido' : 'Pago') : 'Pendente' }}
+              </ion-badge>
+            </div>
+          </ion-item>
+
+          <ion-item-options side="end">
+            <ion-item-option color="primary" (click)="contaActions.openEdit(conta)">
+              <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+            </ion-item-option>
+            <ion-item-option color="danger" (click)="contaActions.confirmAndDelete(conta)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      </ion-list>
+    </div>
+  </div>
+</ion-content>

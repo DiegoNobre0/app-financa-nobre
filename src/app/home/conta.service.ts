@@ -1,130 +1,107 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http'; // 1. Importe
-import { Observable, of } from 'rxjs'; // 2. Importe
-import { catchError } from 'rxjs/operators'; // 3. Importe
+import { HttpClient } from '@angular/common/http';
+import { Observable, Subject, of } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+import { toLocalDateString } from '../core/format-utils';
+import { Conta } from '../core/models';
 
-// ... (Interface Conta)
-export interface Conta {
-  id: string;           // 1. ADICIONE A PROPRIEDADE 'id'
-  descricao: string;    // 2. CORRIJA A DIGITAÇÃO (era 'escricao')
-  dataRegistro: Date;
-  pagamento: boolean;
-  valor: number;
-  categoria: string;
-  tipoCadastro: "INCOME" | "EXPENSE";
-  isParcelado: boolean;
-  
-  // Campos opcionais
-  parcelaAtual?: number | null;
-  parcelasTotal?: number | null;
-  idCompra?: string | null;
-  
-  userId: string;
-}
+export type { Conta };
 
-interface SaldoPonto {
-  data: string; // YYYY-MM-DD
+export interface SaldoPonto {
+  data: string;
   saldo: number;
 }
 
+export interface CreateContaInput {
+  descricao: string;
+  dataRegistro: string;
+  pagamento: boolean;
+  valorTotal: number;
+  categoria: string;
+  tipoCadastro: 'INCOME' | 'EXPENSE';
+  isParcelado: boolean;
+  parcelasTotal?: number;
+  responsavelScope: 'CASA' | 'INDIVIDUAL';
+  responsavelUserId?: string | null;
+}
+
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ContaService {
-  private apiUrl = 'https://backend-finan-a.vercel.app';
-  // private apiUrl = 'http://localhost:3333';
-  constructor(private http: HttpClient) { } // 4. Injete
+  private readonly apiUrl = environment.apiUrl;
+  private refreshTrigger = new Subject<void>();
+  public readonly contasChanged$ = this.refreshTrigger.asObservable();
 
-  getContas(): Observable<Conta[]> {
-    return this.http.get<Conta[]>(`${this.apiUrl}/contas`)
-      .pipe(
-        catchError(error => {
-          console.error('Erro ao buscar contas:', error);
-          return of([]); // Retorna Observable de array vazio
-        })
-      );
+  constructor(private http: HttpClient) {}
+
+  public notifyChanged(): void {
+    this.refreshTrigger.next();
   }
 
-  createConta(data: Omit<Conta, 'id' | 'userId'>): Observable<Conta> {
-    const payload = { ...data, valorTotal: data.valor };
-    
-    return this.http.post<Conta>(`${this.apiUrl}/conta`, payload)
-      .pipe(
-        catchError(error => {
-          console.error('Erro ao criar conta:', error);
-          throw error; // Lança o erro para o componente
-        })
-      );
+  public getContas(): Observable<Conta[]> {
+    return this.http.get<Conta[]>(`${this.apiUrl}/contas`).pipe(
+      catchError((error) => {
+        console.error('Erro ao buscar contas:', error);
+        return of([]);
+      })
+    );
   }
 
-  // Método para Deletar
-  deleteConta(id: string): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/conta/${id}`)
-      .pipe(
-        catchError(error => {
-          console.error('Erro ao deletar conta:', error);
-          throw error;
-        })
-      );
+  public createConta(payload: CreateContaInput): Observable<Conta | Conta[]> {
+    return this.http
+      .post<Conta | Conta[]>(`${this.apiUrl}/conta`, payload)
+      .pipe(tap(() => this.notifyChanged()));
   }
 
-  // Método para Editar
-  // (Nota: a lógica de parcelamento no update é complexa,
-  // vamos focar em editar uma única transação por enquanto)
-  updateConta(id: string, data: any): Observable<Conta> {
-    return this.http.put<Conta>(`${this.apiUrl}/conta/${id}`, data)
-      .pipe(
-        catchError(error => {
-          console.error('Erro ao atualizar conta:', error);
-          throw error;
-        })
-      );
-  }
-  togglePagamento(id: string): Observable<Conta> {
-    return this.http.patch<Conta>(`${this.apiUrl}/conta/${id}/toggle-pagamento`, {}) // Envia um corpo vazio
-      .pipe(
-        catchError(error => {
-          console.error('Erro ao atualizar status de pagamento:', error);
-          throw error;
-        })
-      );
+  public updateConta(id: string, data: Partial<CreateContaInput> & { valor?: number }): Observable<Conta> {
+    return this.http
+      .put<Conta>(`${this.apiUrl}/conta/${id}`, data)
+      .pipe(tap(() => this.notifyChanged()));
   }
 
-  // --- 1. NOVO MÉTODO: Deletar TODAS as parcelas ---
-  deleteParcelamento(idParcela: string): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/conta/parcelamento/${idParcela}`)
-      .pipe(
-        catchError(error => {
-          console.error('Erro ao deletar parcelamento:', error);
-          throw error;
-        })
-      );
+  public deleteConta(id: string): Observable<{ message: string }> {
+    return this.http
+      .delete<{ message: string }>(`${this.apiUrl}/conta/${id}`)
+      .pipe(tap(() => this.notifyChanged()));
   }
 
-  // --- 2. NOVO MÉTODO: Editar dados base de TODAS as parcelas ---
-  // (Envia apenas descrição e categoria)
-  updateParcelamento(idParcela: string, data: { descricao?: string; categoria?: string }): Observable<any> {
-    return this.http.put(`${this.apiUrl}/conta/parcelamento/${idParcela}`, data)
-      .pipe(
-        catchError(error => {
-          console.error('Erro ao atualizar parcelamento:', error);
-          throw error;
-        })
-      );
+  public togglePagamento(id: string): Observable<Conta> {
+    return this.http
+      .patch<Conta>(`${this.apiUrl}/conta/${id}/toggle-pagamento`, {})
+      .pipe(tap(() => this.notifyChanged()));
   }
 
-  getSaldoEvolucao(startDate?: Date, endDate?: Date): Observable<SaldoPonto[]> {
-    // Formata as datas para YYYY-MM-DD se existirem
-    const params: { [key: string]: string } = {};
-    if (startDate) params['startDate'] = startDate.toISOString().split('T')[0];
-    if (endDate) params['endDate'] = endDate.toISOString().split('T')[0];
-    
-    return this.http.get<SaldoPonto[]>(`${this.apiUrl}/contas/saldo-evolucao`, { params })
-      .pipe(
-        catchError(error => {
-          console.error('Erro ao buscar evolução do saldo:', error);
-          return of([]); // Retorna vazio em caso de erro
-        })
-      );
+  public deleteParcelamento(idParcela: string): Observable<{ message: string }> {
+    return this.http
+      .delete<{ message: string }>(`${this.apiUrl}/conta/parcelamento/${idParcela}`)
+      .pipe(tap(() => this.notifyChanged()));
+  }
+
+  public updateParcelamento(
+    idParcela: string,
+    data: { descricao?: string; categoria?: string }
+  ): Observable<{ message: string }> {
+    return this.http
+      .put<{ message: string }>(`${this.apiUrl}/conta/parcelamento/${idParcela}`, data)
+      .pipe(tap(() => this.notifyChanged()));
+  }
+
+  public getSaldoEvolucao(
+    startDate?: Date,
+    endDate?: Date,
+    responsavelScope?: string,
+    responsavelUserId?: string
+  ): Observable<SaldoPonto[]> {
+    const params: Record<string, string> = {};
+    if (startDate) params['startDate'] = toLocalDateString(startDate);
+    if (endDate) params['endDate'] = toLocalDateString(endDate);
+    if (responsavelScope === 'CASA') params['responsavelScope'] = 'CASA';
+    if (responsavelUserId) params['responsavelUserId'] = responsavelUserId;
+
+    return this.http
+      .get<SaldoPonto[]>(`${this.apiUrl}/contas/saldo-evolucao`, { params })
+      .pipe(catchError(() => of([])));
   }
 }

@@ -1,113 +1,158 @@
-// src/styles.scss
-
-// 1. Importa namespaces
-@use '@angular/material' as mat;
-@use 'theme' as theme; // Importa o _theme.scss
-
-// 2. Aplica o tema base e tipografia (Gera variáveis CSS padrão)
-@include mat.all-component-themes(theme.$nobre-financas-light-theme);
-@include mat.all-component-typographies(theme.$nobre-typography-config);
-
-// --- 3. Definição das Variáveis de Layout (do novo design) ---
-// Sobrescreve as variáveis do Material com nossas cores exatas
 :root {
-  // Cores exatas do novo design
-  --color-primary: #0A2342;
-  --color-primary-light: #123D7A;
-  --color-accent: #2CA58D;
-  --color-bg: #F4F6F8;        // Fundo cinza-azulado claro
-  --color-surface: #FFFFFF;    // Fundo dos cards (branco)
-  --color-text: #1A1A1A;      // Cor do texto principal
-  --color-text-secondary: #6b7b8c; // Cor de texto secundário
+  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
 
-  // Sobrescreve as variáveis do Material
-  --mat-mdc-theme-primary: var(--color-primary);
-  --mat-mdc-theme-on-primary: #FFFFFF;
-  --mat-mdc-theme-accent: var(--color-accent);
-  --mat-mdc-theme-on-accent: #FFFFFF;
-  --mat-mdc-theme-warn: #D95B43; // (Nosso Terracota)
-  --mat-mdc-theme-on-warn: #FFFFFF;
-  
-  // Define a cor de fundo padrão da aplicação
-  --mat-app-background-color: var(--color-bg);
-  --mat-app-text-color: var(--color-text);
-}
+  --ion-color-primary: #0F172A;
+  --ion-color-primary-rgb: 15, 23, 42;
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0C1324;
+  --ion-color-primary-tint: #273041;
 
-// 4. Estilos Globais
-:root {
-  font-family: mat.font-family(theme.$nobre-typography-config);
-}
+  --ion-color-secondary: #0EA5E9;
+  --ion-color-secondary-rgb: 14, 165, 233;
+  --ion-color-secondary-contrast: #FFFFFF;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #0C91CD;
+  --ion-color-secondary-tint: #26AEEC;
 
-html, body {
-  height: 100%;
-  margin: 0;
+  --ion-color-success: #10B981;
+  --ion-color-success-rgb: 16, 185, 129;
+  --ion-color-success-contrast: #FFFFFF;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #0EA372;
+  --ion-color-success-tint: #28C08E;
+
+  --ion-color-warning: #F59E0B;
+  --ion-color-warning-rgb: 245, 158, 11;
+  --ion-color-warning-contrast: #111827;
+  --ion-color-warning-contrast-rgb: 17, 24, 39;
+  --ion-color-warning-shade: #D88B0A;
+  --ion-color-warning-tint: #F6A823;
+
+  --ion-color-danger: #EF4444;
+  --ion-color-danger-rgb: 239, 68, 68;
+  --ion-color-danger-contrast: #FFFFFF;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #D23C3C;
+  --ion-color-danger-tint: #F15757;
+
+  --ion-background-color: #F8FAFC;
+  --ion-background-color-rgb: 248, 250, 252;
+  --ion-text-color: #0F172A;
+  --ion-text-color-rgb: 15, 23, 42;
+  --ion-card-background: #FFFFFF;
+  --ion-item-background: #FFFFFF;
+  --ion-toolbar-background: #FFFFFF;
+  --ion-tab-bar-background: rgba(255, 255, 255, 0.94);
+
+  --app-border: #E2E8F0;
+  --app-muted: #64748B;
+  --app-surface-soft: #F1F5F9;
 }
 
 body {
-  background-color: var(--color-bg); // Aplica o fundo global
-  color: var(--color-text);
+  font-family: var(--ion-font-family);
+  background-color: var(--ion-background-color);
+  color: var(--ion-text-color);
+  -webkit-font-smoothing: antialiased;
 }
 
-// 5. Classe de Card Global (do novo design)
-// Use esta classe nas suas páginas (Home, Profile, Tarefas)
-.content-card {
-  background-color: var(--color-surface, #ffffff);
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  padding: 24px;
-  margin-bottom: 24px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
-  }
-  
-  @media (max-width: 768px) {
-      padding: 16px;
-  }
+h1, h2, h3, ion-title {
+  font-family: 'Plus Jakarta Sans', var(--ion-font-family);
+  letter-spacing: -0.02em;
 }
 
-// 6. Outros estilos globais
-.spacer {
-  flex: 1 1 auto;
+.money-val {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
 }
 
-// Mensagens de feedback (Snackbars e Erros no formulário)
-.success-message {
-  color: var(--mat-mdc-theme-accent);
-  font-weight: 500; text-align: center; margin: 10px 0;
-}
-.error-message {
-  color: var(--mat-mdc-theme-warn);
-  font-weight: 500; text-align: center; margin: 10px 0;
-  // (Adapte o estilo se necessário, como o fundo/borda que fizemos)
+.page-shell {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 16px 96px;
 }
 
-.snackbar-success {
-  .mdc-snackbar__surface {
-    background-color: var(--mat-mdc-theme-accent) !important;
-    color: var(--mat-mdc-theme-on-accent) !important;
-  }
-  .mat-mdc-button.mat-mdc-snack-bar-action { 
-    color: var(--mat-mdc-theme-on-accent) !important;
+@media (min-width: 992px) {
+  .page-shell {
+    padding: 24px 28px 40px;
   }
 }
-.snackbar-error {
-  .mdc-snackbar__surface {
-    background-color: var(--mat-mdc-theme-warn) !important;
-    color: var(--mat-mdc-theme-on-warn) !important;
-  }
-   .mat-mdc-button.mat-mdc-snack-bar-action { 
-    color: var(--mat-mdc-theme-on-warn) !important; 
+
+.app-card {
+  background: #FFFFFF;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  margin: 0 0 16px;
+  padding: 16px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0F172A;
   }
 }
-.snackbar-warning {
-   .mdc-snackbar__surface {
-    background-color: #FFC107 !important;
-    color: rgba(black, 0.87) !important;
+
+.member-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--app-surface-soft);
+  color: #334155;
+}
+
+.member-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--app-muted);
+
+  ion-icon {
+    font-size: 36px;
+    color: #94A3B8;
+    margin-bottom: 8px;
   }
-   .mat-mdc-button.mat-mdc-snack-bar-action { 
-    color: rgba(black, 0.87) !important; 
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+
+ion-header ion-toolbar {
+  --border-color: var(--app-border);
+}
+
+ion-modal.quick-add-sheet {
+  --border-radius: 22px 22px 0 0;
+}
+
+@media (min-width: 768px) {
+  ion-modal.quick-add-sheet {
+    --width: 520px;
+    --height: 660px;
+    --max-height: 90vh;
+    --border-radius: 20px;
   }
 }

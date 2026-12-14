@@ -1,0 +1,209 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Planejamento</ion-title>
+    <app-header-actions slot="end"></app-header-actions>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content pullingText="Puxe para atualizar"></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-shell">
+    <ion-segment [value]="tab" (ionChange)="onTabChange($event.detail.value)" class="main-seg">
+      <ion-segment-button value="FIXAS">
+        <ion-label>Contas Fixas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="ORCAMENTOS">
+        <ion-label>Orçamentos</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <!-- ABA 1: CONTAS FIXAS RECORRENTES -->
+    <ng-container *ngIf="tab === 'FIXAS'">
+      <div class="summary-strip app-card">
+        <div>
+          <span>Receitas Fixas</span>
+          <strong class="money-val income">{{ totalFixoReceitas | moneyMask: (privacy.isHidden$ | async) }}</strong>
+        </div>
+        <div>
+          <span>Despesas Fixas</span>
+          <strong class="money-val expense">{{ totalFixoDespesas | moneyMask: (privacy.isHidden$ | async) }}</strong>
+        </div>
+        <div>
+          <span>Folga Fixa</span>
+          <strong class="money-val">{{ (totalFixoReceitas - totalFixoDespesas) | moneyMask: (privacy.isHidden$ | async) }}</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <ion-button expand="block" shape="round" (click)="showRecForm = !showRecForm">
+          <ion-icon slot="start" [name]="showRecForm ? 'close' : 'add'"></ion-icon>
+          {{ showRecForm ? 'Fechar formulário' : 'Nova Conta Fixa Mensal' }}
+        </ion-button>
+      </div>
+
+      <form *ngIf="showRecForm" [formGroup]="recForm" (ngSubmit)="salvarRecorrencia()" class="app-card form-box">
+        <h3>Cadastrar Conta Fixa</h3>
+        <ion-list inset="true">
+          <ion-item>
+            <ion-select
+              label="Tipo"
+              labelPlacement="stacked"
+              formControlName="tipoCadastro"
+              (ionChange)="onRecTipoChange()">
+              <ion-select-option value="EXPENSE">Despesa Fixa</ion-select-option>
+              <ion-select-option value="INCOME">Receita Fixa</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-input label="Descrição" labelPlacement="stacked" placeholder="Ex: Aluguel, Internet" formControlName="descricao"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input type="number" inputmode="decimal" label="Valor (R$)" labelPlacement="stacked" formControlName="valor"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input type="number" inputmode="numeric" label="Dia do vencimento (1 a 31)" labelPlacement="stacked" formControlName="diaVencimento"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-select label="Categoria" labelPlacement="stacked" formControlName="categoria">
+              <ion-select-option *ngFor="let c of categoriasRecorrencia" [value]="c.value">
+                {{ c.emoji }} {{ c.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-select label="Responsável" labelPlacement="stacked" formControlName="responsavel">
+              <ion-select-option value="CASA">🏠 Casa</ion-select-option>
+              <ion-select-option *ngFor="let m of members" [value]="m.id">{{ m.displayName || m.name }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-list>
+        <ion-button expand="block" shape="round" type="submit" [disabled]="recForm.invalid">
+          Salvar Conta Fixa
+        </ion-button>
+      </form>
+
+      <div class="app-card">
+        <div class="empty-state" *ngIf="recorrencias.length === 0">
+          <ion-icon name="repeat-outline"></ion-icon>
+          <p>Nenhuma conta fixa cadastrada ainda.</p>
+        </div>
+
+        <ion-list lines="full" *ngIf="recorrencias.length > 0" class="clean-list">
+          <ion-item-sliding *ngFor="let rec of recorrencias">
+            <ion-item [class.paused]="!rec.ativa">
+              <div class="cat-bubble" slot="start">{{ getCategoryEmoji(rec.categoria) }}</div>
+              <ion-label>
+                <h3>{{ rec.descricao }}</h3>
+                <p>Todo dia {{ rec.diaVencimento }} • {{ rec.categoria }}</p>
+                <ion-badge [color]="rec.ativa ? 'success' : 'medium'">
+                  {{ rec.ativa ? 'Ativa' : 'Pausada' }}
+                </ion-badge>
+              </ion-label>
+              <strong
+                slot="end"
+                class="money-val"
+                [class.income]="rec.tipoCadastro === 'INCOME'"
+                [class.expense]="rec.tipoCadastro === 'EXPENSE'">
+                {{ rec.valor | moneyMask: (privacy.isHidden$ | async) }}
+              </strong>
+            </ion-item>
+
+            <ion-item-options side="end">
+              <ion-item-option color="warning" (click)="toggleRecorrencia(rec)">
+                <ion-icon slot="icon-only" [name]="rec.ativa ? 'pause-outline' : 'play-outline'"></ion-icon>
+              </ion-item-option>
+              <ion-item-option color="danger" (click)="deleteRecorrencia(rec)">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+        </ion-list>
+      </div>
+    </ng-container>
+
+    <!-- ABA 2: ORÇAMENTOS POR CATEGORIA -->
+    <ng-container *ngIf="tab === 'ORCAMENTOS'">
+      <div class="month-nav">
+        <ion-button fill="clear" size="small" (click)="changeMonth(-1)">
+          <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+        </ion-button>
+        <strong>{{ selectedMesLabel | titlecase }}</strong>
+        <ion-button fill="clear" size="small" (click)="changeMonth(1)">
+          <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="action-row">
+        <ion-button expand="block" shape="round" (click)="showOrcForm = !showOrcForm">
+          <ion-icon slot="start" [name]="showOrcForm ? 'close' : 'add'"></ion-icon>
+          {{ showOrcForm ? 'Fechar formulário' : 'Definir Meta de Categoria' }}
+        </ion-button>
+      </div>
+
+      <form *ngIf="showOrcForm" [formGroup]="orcForm" (ngSubmit)="salvarOrcamento()" class="app-card form-box">
+        <h3>Meta de Gasto Mensal</h3>
+        <ion-list inset="true">
+          <ion-item>
+            <ion-select label="Categoria" labelPlacement="stacked" formControlName="categoria">
+              <ion-select-option *ngFor="let c of categoriasRecorrencia" [value]="c.value">
+                {{ c.emoji }} {{ c.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-input type="number" inputmode="decimal" label="Limite mensal (R$)" labelPlacement="stacked" formControlName="valorLimite"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input type="number" inputmode="numeric" label="Avisar com quantos %?" labelPlacement="stacked" formControlName="alertaPercentual"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-select label="Aplicar para" labelPlacement="stacked" formControlName="mesReferencia">
+              <ion-select-option value="DEFAULT">Todos os meses (padrão)</ion-select-option>
+              <ion-select-option value="CURRENT">Apenas {{ selectedMesLabel }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-list>
+        <ion-button expand="block" shape="round" type="submit" [disabled]="orcForm.invalid">
+          Salvar Meta
+        </ion-button>
+      </form>
+
+      <div class="app-card">
+        <div class="empty-state" *ngIf="orcamentos.length === 0">
+          <ion-icon name="pie-chart-outline"></ion-icon>
+          <p>Nenhuma meta definida ainda. Crie um teto para Mercado, Lazer ou Casa.</p>
+        </div>
+
+        <div class="budget-cards" *ngIf="orcamentos.length > 0">
+          <div class="budget-card" *ngFor="let orc of orcamentos">
+            <div class="budget-head">
+              <strong>{{ getCategoryEmoji(orc.categoria) }} {{ orc.categoria }}</strong>
+              <div class="budget-actions">
+                <ion-badge [color]="getOrcamentoColor(orc.status)">{{ orc.percentual }}%</ion-badge>
+                <ion-button fill="clear" size="small" (click)="editarOrcamento(orc)">
+                  <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+                </ion-button>
+                <ion-button fill="clear" size="small" color="danger" (click)="deleteOrcamento(orc)">
+                  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+
+            <div class="budget-values money-val">
+              <span>Gasto: {{ orc.gastoTotal | moneyMask: (privacy.isHidden$ | async) }}</span>
+              <span>Meta: {{ orc.valorLimite | moneyMask: (privacy.isHidden$ | async) }}</span>
+            </div>
+
+            <ion-progress-bar
+              [value]="orc.percentual / 100"
+              [color]="getOrcamentoColor(orc.status)">
+            </ion-progress-bar>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</ion-content>

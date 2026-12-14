@@ -1,82 +1,112 @@
-<div class="tarefas-container">
-  
-  <mat-card class="form-card">
-    <mat-card-title>Nova Tarefa</mat-card-title>
-    <mat-card-content>
-      <form [formGroup]="tarefaForm" (ngSubmit)="onSubmit()">
-        
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>O que precisa ser feito?</mat-label>
-          <input matInput formControlName="descricao" required>
-          <mat-error>Descrição é obrigatória</mat-error>
-        </mat-form-field>
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Tarefas da Casa</ion-title>
+    <app-header-actions slot="end"></app-header-actions>
+  </ion-toolbar>
+</ion-header>
 
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Data de Vencimento (Opcional)</mat-label>
-          <input matInput [matDatepicker]="picker" formControlName="dataVencimento">
-          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-          <mat-datepicker #picker></mat-datepicker>
-        </mat-form-field>
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content pullingText="Puxe para atualizar"></ion-refresher-content>
+  </ion-refresher>
 
-        <button mat-raised-button color="primary" type="submit" [disabled]="tarefaForm.invalid || isSubmitting" class="full-width">
-          <mat-icon>add</mat-icon> 
-          {{ isSubmitting ? 'Adicionando...' : 'Adicionar Tarefa' }}
-        </button>
-      </form>
-    </mat-card-content>
-  </mat-card>
+  <div class="page-shell">
+    <form [formGroup]="tarefaForm" (ngSubmit)="onSubmit()" class="app-card tarefa-form">
+      <h3>Nova Tarefa</h3>
+      <ion-list inset="true" class="form-inputs">
+        <ion-item>
+          <ion-input
+            label="O que precisa ser feito?"
+            labelPlacement="stacked"
+            placeholder="Ex: Pagar IPVA, Comprar filtro"
+            formControlName="descricao">
+          </ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            type="date"
+            label="Data limite (opcional)"
+            labelPlacement="stacked"
+            formControlName="dataVencimento">
+          </ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-select label="Responsável" labelPlacement="stacked" formControlName="assignedToUserId">
+            <ion-select-option value="">🏠 Qualquer um / Casa</ion-select-option>
+            <ion-select-option *ngFor="let m of members" [value]="m.id">
+              {{ m.displayName || m.name }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-list>
 
-<div class="list-container">
-    <h2>Pendentes ({{ tarefasPendentes.length }})</h2>
-    <mat-list *ngIf="tarefasPendentes.length > 0; else pendentesEmpty">
-      <mat-list-item *ngFor="let tarefa of tarefasPendentes" class="tarefa-item">
-        
-        <button mat-stroked-button 
-                color="warn" 
-                (click)="toggleConcluida(tarefa)" 
-                aria-label="Marcar tarefa como concluída"
-                matListItemLine> <mat-icon>radio_button_unchecked</mat-icon>
-          Pendente
-        </button>
-        <div matListItemTitle [class.concluida]="tarefa.concluida">{{ tarefa.descricao }}</div>
-        <div matListItemLine *ngIf="tarefa.dataVencimento" class="vencimento">
-          Vence em: {{ tarefa.dataVencimento | date:'dd/MM/yyyy' }}
-        </div>
-        <button mat-icon-button color="warn" (click)="deleteTarefa(tarefa)" aria-label="Deletar tarefa">
-          <mat-icon>delete_outline</mat-icon>
-        </button>
-      </mat-list-item>
-    </mat-list>
-    <ng-template #pendentesEmpty>
-      <p class="empty-message">Nenhuma tarefa pendente. Ótimo trabalho!</p>
-    </ng-template>
+      <ion-button expand="block" shape="round" type="submit" [disabled]="tarefaForm.invalid || isSubmitting">
+        <ion-icon slot="start" name="add"></ion-icon>
+        {{ isSubmitting ? 'Adicionando...' : 'Adicionar Tarefa' }}
+      </ion-button>
+    </form>
+
+    <div class="app-card">
+      <div class="section-header">
+        <h3>Pendentes ({{ tarefasPendentes.length }})</h3>
+      </div>
+
+      <div class="empty-state" *ngIf="tarefasPendentes.length === 0">
+        <ion-icon name="checkmark-circle-outline" style="color: #10B981;"></ion-icon>
+        <p>Nenhuma tarefa pendente!</p>
+      </div>
+
+      <ion-list lines="full" *ngIf="tarefasPendentes.length > 0" class="clean-list">
+        <ion-item-sliding *ngFor="let tarefa of tarefasPendentes">
+          <ion-item>
+            <ion-button slot="start" fill="clear" (click)="toggleConcluida(tarefa)">
+              <ion-icon slot="icon-only" name="ellipse-outline"></ion-icon>
+            </ion-button>
+            <ion-label>
+              <h3>{{ tarefa.descricao }}</h3>
+              <p>
+                <span *ngIf="tarefa.dataVencimento">
+                  Prazo: {{ tarefa.dataVencimento | date: 'dd/MM/yyyy' : 'UTC' }}
+                </span>
+                <span *ngIf="tarefa.assignedTo">
+                  • {{ tarefa.assignedTo.displayName || tarefa.assignedTo.name }}
+                </span>
+              </p>
+            </ion-label>
+            <ion-button slot="end" fill="clear" color="danger" (click)="deleteTarefa(tarefa)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </ion-item>
+          <ion-item-options side="end">
+            <ion-item-option color="success" (click)="toggleConcluida(tarefa)">
+              <ion-icon slot="icon-only" name="checkmark"></ion-icon>
+            </ion-item-option>
+            <ion-item-option color="danger" (click)="deleteTarefa(tarefa)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      </ion-list>
+    </div>
+
+    <div class="app-card" *ngIf="tarefasConcluidas.length > 0">
+      <div class="section-header">
+        <h3>Concluídas ({{ tarefasConcluidas.length }})</h3>
+      </div>
+
+      <ion-list lines="full" class="clean-list">
+        <ion-item *ngFor="let tarefa of tarefasConcluidas" class="done-row">
+          <ion-button slot="start" fill="clear" color="success" (click)="toggleConcluida(tarefa)">
+            <ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
+          </ion-button>
+          <ion-label>
+            <h3>{{ tarefa.descricao }}</h3>
+          </ion-label>
+          <ion-button slot="end" fill="clear" color="danger" (click)="deleteTarefa(tarefa)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </div>
   </div>
-
-  <div class="list-container">
-    <h2>Concluídas ({{ tarefasConcluidas.length }})</h2>
-    <mat-list *ngIf="tarefasConcluidas.length > 0; else concluidasEmpty">
-      <mat-list-item *ngFor="let tarefa of tarefasConcluidas" class="tarefa-item concluida">
-        
-        <button mat-flat-button 
-                color="accent" 
-                (click)="toggleConcluida(tarefa)" 
-                aria-label="Marcar tarefa como pendente"
-                matListItemLine> 
-          <mat-icon>check_circle</mat-icon>
-          Concluída
-        </button>
-        <div matListItemTitle [class.concluida]="tarefa.concluida">{{ tarefa.descricao }}</div>
-        <div matListItemLine *ngIf="tarefa.dataVencimento" class="vencimento">
-          Concluída (Vencia em: {{ tarefa.dataVencimento | date:'dd/MM/yyyy' }})
-        </div>
-        <button mat-icon-button color="warn" (click)="deleteTarefa(tarefa)" aria-label="Deletar tarefa">
-          <mat-icon>delete_outline</mat-icon>
-        </button>
-      </mat-list-item>
-    </mat-list>
-     <ng-template #concluidasEmpty>
-      <p class="empty-message">Nenhuma tarefa concluída ainda.</p>
-    </ng-template>
-  </div>
-  
-  </div>
+</ion-content>

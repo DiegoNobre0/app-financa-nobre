@@ -1,40 +1,26 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
-import { HomeComponent } from './home/home.component';
-import { authGuard } from './auth/auth.guard'; // 1. Importe o guarda
-import { ProfileComponent } from './profile/profile.component';
+import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+import { authGuard } from './auth/auth.guard';
 
 const routes: Routes = [
   {
-    path: 'home',
-    component: HomeComponent,
-    canActivate: [authGuard] // 2. Adicione o guarda aqui
-  },
-  {
     path: 'auth',
-    loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule)
-  },
-  { 
-    path: 'profile', 
-    component: ProfileComponent,
-    canActivate: [authGuard] // Protege a rota
-  },
-  { 
-    path: 'tarefas', 
-    loadChildren: () => import('./tarefas/tarefas.module').then(m => m.TarefasModule),
-    canActivate: [authGuard] // Protege a rota
+    loadChildren: () => import('./auth/auth.module').then((m) => m.AuthModule),
   },
   {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full'
-  } 
-  
+    path: 'tabs',
+    loadChildren: () => import('./tabs/tabs.module').then((m) => m.TabsModule),
+    canActivate: [authGuard],
+  },
+  { path: 'home', redirectTo: '/tabs/home', pathMatch: 'full' },
+  { path: 'tarefas', redirectTo: '/tabs/tarefas', pathMatch: 'full' },
+  { path: 'profile', redirectTo: '/tabs/familia', pathMatch: 'full' },
+  { path: '', redirectTo: '/tabs/home', pathMatch: 'full' },
+  { path: '**', redirectTo: '/tabs/home' },
 ];
 
-
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
+  imports: [RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })],
+  exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}

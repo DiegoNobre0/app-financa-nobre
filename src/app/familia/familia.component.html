@@ -1,0 +1,165 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Casa & Ajustes</ion-title>
+    <app-header-actions slot="end"></app-header-actions>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-shell">
+    <app-ios-install-banner></app-ios-install-banner>
+
+    <!-- NOTIFICAÇÕES NO CELULAR (WEB PUSH) -->
+    <div class="app-card push-card">
+      <div class="section-header">
+        <h3>Notificações no Celular</h3>
+        <ion-badge [color]="devices.length > 0 ? 'success' : 'medium'">
+          {{ devices.length > 0 ? devices.length + ' ativo(s)' : 'Inativo' }}
+        </ion-badge>
+      </div>
+
+      <p class="hint-text" *ngIf="pwa.isIos && !pwa.isStandalone">
+        No iPhone, primeiro toque em <strong>Compartilhar → Adicionar à Tela de Início</strong> no Safari e abra pelo ícone instalado para liberar alertas na tela bloqueada.
+      </p>
+
+      <p class="hint-text" *ngIf="!pwa.isIos || pwa.isStandalone">
+        Receba direto no celular os vencimentos da casa, alertas de orçamento (80%/100%) e lançamentos do casal — sem e-mails.
+      </p>
+
+      <div class="push-actions">
+        <ion-button
+          expand="block"
+          shape="round"
+          (click)="ativarPush()"
+          [disabled]="isConfiguringPush">
+          <ion-icon slot="start" name="phone-portrait-outline"></ion-icon>
+          {{ isConfiguringPush ? 'Ativando...' : 'Ativar Notificações neste Celular' }}
+        </ion-button>
+
+        <div class="push-sub-btns" *ngIf="devices.length > 0">
+          <ion-button fill="outline" size="small" (click)="testarPush()">
+            Testar Notificação
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="desativarPush()">
+            Desativar neste aparelho
+          </ion-button>
+        </div>
+      </div>
+
+      <div class="devices-list" *ngIf="devices.length > 0">
+        <span class="device-chip" *ngFor="let d of devices">
+          📱 {{ d.deviceLabel || 'Dispositivo' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- FAMÍLIA E CONVITE -->
+    <div class="app-card">
+      <div class="section-header">
+        <h3>Conta Família</h3>
+        <ion-button fill="clear" size="small" routerLink="/tabs/tarefas">
+          Tarefas da Casa
+        </ion-button>
+      </div>
+
+      <form [formGroup]="familyForm" (ngSubmit)="salvarFamilia()" class="stack-form">
+        <ion-list inset="true" class="clean-inputs">
+          <ion-item>
+            <ion-input label="Nome da Família" labelPlacement="stacked" formControlName="name"></ion-input>
+          </ion-item>
+        </ion-list>
+        <ion-button fill="outline" size="small" type="submit" [disabled]="familyForm.invalid || isSavingFamily">
+          Salvar nome da família
+        </ion-button>
+      </form>
+
+      <div class="invite-box" *ngIf="family">
+        <div>
+          <span class="invite-label">Código para vincular sua esposa:</span>
+          <strong class="invite-code">{{ family.inviteCode }}</strong>
+        </div>
+        <div class="invite-btns">
+          <ion-button size="small" (click)="compartilharConvite()">
+            <ion-icon slot="start" name="share-outline"></ion-icon>
+            Enviar Convite
+          </ion-button>
+          <ion-button size="small" fill="clear" (click)="gerarNovoCodigo()" title="Gerar novo código">
+            <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <div class="members-box" *ngIf="family?.members?.length">
+        <span class="block-label">Membros conectados</span>
+        <div class="member-row" *ngFor="let m of family!.members">
+          <span class="member-avatar" [style.background]="m.avatarColor || '#0F172A'">
+            {{ (m.displayName || m.name).slice(0, 1) | uppercase }}
+          </span>
+          <div class="member-info">
+            <strong>{{ m.displayName || m.name }}</strong>
+            <span>&#64;{{ m.name }}</span>
+          </div>
+          <ion-badge color="light">
+            {{ m.familyRole === 'OWNER' ? 'Principal' : 'Cônjuge' }}
+          </ion-badge>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEU PERFIL -->
+    <form [formGroup]="profileForm" (ngSubmit)="salvarPerfil()" class="app-card stack-form">
+      <h3>Meu Perfil</h3>
+
+      <ion-list inset="true" class="clean-inputs">
+        <ion-item>
+          <ion-input label="Seu nome no app" labelPlacement="stacked" formControlName="displayName"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-toggle formControlName="notifyPartnerActivity" justify="space-between">
+            Avisar quando cônjuge lançar algo
+          </ion-toggle>
+        </ion-item>
+      </ion-list>
+
+      <div class="color-picker">
+        <span class="block-label">Cor do seu crachá</span>
+        <div class="color-dots">
+          <button
+            type="button"
+            *ngFor="let c of avatarColors"
+            class="color-dot"
+            [style.background]="c"
+            [class.selected]="profileForm.get('avatarColor')?.value === c"
+            (click)="selectAvatarColor(c)">
+          </button>
+        </div>
+      </div>
+
+      <ion-button expand="block" shape="round" type="submit" [disabled]="profileForm.invalid || isSavingProfile">
+        {{ isSavingProfile ? 'Salvando...' : 'Salvar Perfil' }}
+      </ion-button>
+    </form>
+
+    <form [formGroup]="passwordForm" (ngSubmit)="alterarSenha()" class="app-card stack-form">
+      <h3>Trocar Senha</h3>
+      <ion-list inset="true" class="clean-inputs">
+        <ion-item>
+          <ion-input type="password" label="Senha atual" labelPlacement="stacked" formControlName="currentPassword"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input type="password" label="Nova senha (mín. 6 caracteres)" labelPlacement="stacked" formControlName="newPassword"></ion-input>
+        </ion-item>
+      </ion-list>
+      <ion-button expand="block" fill="outline" shape="round" type="submit" [disabled]="passwordForm.invalid || isChangingPassword">
+        {{ isChangingPassword ? 'Alterando...' : 'Alterar Senha' }}
+      </ion-button>
+    </form>
+
+    <div class="logout-box">
+      <ion-button expand="block" fill="outline" color="danger" shape="round" (click)="logout()">
+        <ion-icon slot="start" name="log-out-outline"></ion-icon>
+        Sair da Conta
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

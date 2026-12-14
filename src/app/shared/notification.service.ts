@@ -1,43 +1,36 @@
-// src/app/shared/notification.service.ts
 import { Injectable } from '@angular/core';
-import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
+import { ToastController } from '@ionic/angular';
 
 @Injectable({
-  providedIn: 'root' // Disponível globalmente
+  providedIn: 'root',
 })
 export class NotificationService {
+  constructor(private toastController: ToastController) {}
 
-  constructor(private snackBar: MatSnackBar) { }
-
-  // Configuração padrão para os SnackBars
-  private config: MatSnackBarConfig = {
-    duration: 3000, // Duração em milissegundos (3 segundos)
-    horizontalPosition: 'center', // Posição horizontal ('start', 'center', 'end', 'left', 'right')
-    verticalPosition: 'bottom' // Posição vertical ('top', 'bottom')
-  };
-
-  // Método para mostrar mensagens de SUCESSO
-  showSuccess(message: string): void {
-    this.snackBar.open(message, 'Fechar', {
-      ...this.config,
-      panelClass: ['snackbar-success'] // Classe CSS para estilização (opcional)
-    });
+  public showSuccess(message: string): void {
+    void this.present(message, 'success', 2600);
   }
 
-  // Método para mostrar mensagens de ERRO
-  showError(message: string): void {
-    this.snackBar.open(message, 'Fechar', {
-      ...this.config,
-      duration: 5000, // Erros ficam visíveis por mais tempo
-      panelClass: ['snackbar-error'] // Classe CSS para estilização (opcional)
-    });
+  public showError(message: string): void {
+    void this.present(message, 'danger', 4200);
   }
 
-  // Método para mostrar mensagens de AVISO (opcional)
-  showWarning(message: string): void {
-    this.snackBar.open(message, 'Fechar', {
-      ...this.config,
-      panelClass: ['snackbar-warning'] // Classe CSS para estilização (opcional)
+  public showWarning(message: string): void {
+    void this.present(message, 'warning', 3600);
+  }
+
+  private async present(
+    message: string,
+    color: 'success' | 'danger' | 'warning',
+    duration: number
+  ): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration,
+      color,
+      position: 'top',
+      buttons: [{ text: 'OK', role: 'cancel' }],
     });
+    await toast.present();
   }
 }

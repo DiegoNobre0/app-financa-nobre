@@ -1,196 +1,165 @@
-/* src/app/home/home.component.scss */
-@use '@angular/material' as mat;
-
-/* --- ESTILOS GERAIS DA PÁGINA --- */
-// :host não é mais necessário, pois o padding vem do .main-content em app.component.scss
-// e o fundo vem do body (definido em styles.scss)
-
-/* --- FILTRO --- */
-.filter-container {
+.month-bar {
   display: flex;
-  padding: 0 0 16px 0;
-  // border-bottom: 1px solid rgba(0, 0, 0, 0.1); // Pode remover, pois está em um card
-  margin-bottom: 24px; // Espaço entre os cards
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
 
-  form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    align-items: center;
-  }
-
-  mat-form-field {
-    width: 200px;
-    ::ng-deep .mat-mdc-form-field-subscript-wrapper { display: none; }
-  }
-
-  button[mat-flat-button] {
-    height: 56px; 
+  .month-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
   }
 }
 
-/* --- CARDS DE AÇÃO (ADD RECEITA/DESPESA) --- */
-// Usam a classe global .content-card, mas adicionamos estilos específicos
-.action-cards {
+.scope-segment {
+  margin-bottom: 14px;
+}
+
+.hero-card {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  border-radius: 22px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+
+.hero-label {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.hero-balance {
+  margin: 4px 0 2px;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.hero-sub {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.hero-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 24px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
 
-  // Estilos específicos para o card de ação
-  .action-card {
-    cursor: pointer;
-    text-align: center;
-    // O estilo de borda/sombra vem do .content-card
-    
-    // Remove o padding padrão do .content-card para centralizar
-    padding: 16px !important; 
-
-    mat-card-header { justify-content: center; padding: 0; }
-    mat-card-title { font-size: 1rem; font-weight: 500; margin: 0; }
-    mat-card-content { padding: 16px 0 0 0; } // Só padding superior
-
-    .icon-background {
-      width: 55px; height: 55px; border-radius: 50%;
-      display: inline-flex; justify-content: center; align-items: center;
-      transition: background-color 0.3s ease;
-
-      mat-icon {
-        color: white !important;
-        font-size: 30px; height: 30px; width: 30px;
-      }
-    }
-    
-    // Cores
-    &.income .icon-background { background-color: var(--mat-mdc-theme-accent); }
-    &.expense .icon-background { background-color: var(--mat-mdc-theme-warn); }
+@media (min-width: 768px) {
+  .hero-grid {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
-/* --- ABAS --- */
-mat-tab-group { margin-bottom: 24px; }
-// Estilos das labels (maiores)
-::ng-deep .mat-mdc-tab-labels .mat-mdc-tab-label {
-  font-size: 1rem !important; 
-  font-weight: 500 !important;
-  padding: 0 20px !important;
-  min-width: 140px !important;
-  height: 48px !important;
-}
-// Padding do conteúdo das abas
-::ng-deep .mat-mdc-tab-body-content {
-  padding: 24px 0; 
+.hero-metric {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  .metric-label {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+  }
+
+  strong {
+    font-size: 0.96rem;
+    color: #ffffff;
+  }
+
+  strong.income {
+    color: #34d399;
+  }
+
+  strong.expense {
+    color: #fda4af;
+  }
+
+  strong.warn {
+    color: #fbbf24;
+  }
 }
 
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
 
-/* --- CARDS DE RESUMO (Dentro de .content-card) --- */
-.summary-cards,
-.future-cards {
+  ion-button {
+    flex: 1;
+    --border-radius: 12px;
+    font-weight: 600;
+  }
+}
+
+.clean-list {
+  margin: 0 -8px;
+  background: transparent;
+}
+
+.cat-bubble {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--app-surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+.item-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+
+  strong.expense {
+    color: #ef4444;
+    font-size: 0.92rem;
+  }
+}
+
+.overdue {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.two-col-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
-  
-  // O container .content-card já tem a borda/sombra.
-  // Aplicamos borda/sombra nos cards internos:
-  mat-card {
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    padding-bottom: 16px;
-    border-left: none;
-    position: relative;
-    overflow: hidden;
-
-    &::before { // Borda colorida
-      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
-      background-color: #DDD; 
-    }
-  }
-
-  mat-card-header { display: flex; align-items: center; padding: 16px 16px 8px 16px; }
-  mat-card-title { font-size: 0.9rem; font-weight: 500; color: var(--color-text-secondary, #6b7b8c); margin: 0 0 0 8px; line-height: 1.4; }
-  mat-card-content h2 { margin: 4px 0 0 0; font-size: 1.8rem; font-weight: 600; text-align: right; padding-right: 16px; line-height: 1.2; }
-  .summary-icon { margin: 0; font-size: 24px; height: 24px; width: 24px; }
-
-  // Cores
-  .card-receita { &::before { background-color: var(--mat-mdc-theme-accent); } .summary-icon { color: var(--mat-mdc-theme-accent); } h2 { color: var(--mat-mdc-theme-accent); } }
-  .card-despesa, .card-a-pagar { &::before { background-color: var(--mat-mdc-theme-warn); } .summary-icon { color: var(--mat-mdc-theme-warn); } h2 { color: var(--mat-mdc-theme-warn); } }
-  .card-a-receber { &::before { background-color: #8492A6; } .summary-icon { color: #8492A6; } h2 { color: #57677B; } }
+  margin-bottom: 16px;
 }
-.future-cards { margin-top: 16px; } // Espaço entre summary e future
 
-
-/* --- GRÁFICOS (Dentro de .content-card) --- */
-.charts-wrapper {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
-
-  .chart-container {
-     // Remove borda/sombra do mat-card interno, pois já está no .content-card
-     mat-card { border: none; box-shadow: none; }
-     mat-card-header { padding: 8px 8px 8px 0; } // Menos padding
-     mat-card-title { font-size: 1rem; font-weight: 500; color: var(--color-text, #1A1A1A); margin: 0;}
-     mat-card-content { padding: 8px 0; }
-     canvas { max-height: 250px; } 
+@media (min-width: 900px) {
+  .two-col-grid {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
-/* --- LISTAS (ABA 2) --- */
-.lists-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 24px;
-
-  .list-section {
-    // Removemos o estilo de card daqui, pois o .content-card já faz isso
-    h3 { border-bottom: 1px solid rgba(0, 0, 0, 0.1); padding-bottom: 12px; margin: 0 0 12px 0; font-size: 1.1rem; font-weight: 500; }
-    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dotted #eee; &:last-child { border-bottom: none; } }
-    .item-desc { font-size: 0.9em; color: var(--color-text-secondary, #444); }
-    .item-valor { font-weight: 500; font-size: 0.95em; }
-    .item-valor.receita { color: var(--mat-mdc-theme-accent); }
-    .item-valor.despesa { color: var(--mat-mdc-theme-warn); }
-  }
+.budget-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-/* --- TABELA (ABA 3) --- */
-.table-container { 
-  width: 100%; 
-  overflow-x: auto; 
-  // Remove margem, pois o .content-card já tem
+.budget-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 5px;
 }
 
-// Remove sombra da tabela se ela estiver dentro de um .content-card
-.content-card .table-container {
-   box-shadow: none;
-   mat-elevation-z0: true; // Remove elevação
+.chart-box {
+  height: 220px;
+  position: relative;
 }
-
-th.mat-mdc-header-cell { font-weight: 500; }
-td.mat-mdc-cell { color: rgba(0, 0, 0, 0.75); }
-td.receita { color: var(--mat-mdc-theme-accent) !important; font-weight: 500; }
-td.despesa { color: var(--mat-mdc-theme-warn) !important; font-weight: 500; }
-.mat-row.mat-no-data-row td { text-align: center; padding: 24px; color: rgba(0, 0, 0, 0.5); }
-
-/* --- SKELETON LOADER --- */
-@keyframes skeleton-glow { 0% { background-color: rgba(0,0,0,0.08); } 50% { background-color: rgba(0,0,0,0.15); } 100% { background-color: rgba(0,0,0,0.08); } }
-.skeleton-card { flex-grow: 1; flex-basis: 250px; height: 120px; border-radius: 4px; animation: skeleton-glow 1.5s ease-in-out infinite; }
-.charts-wrapper .skeleton-card { height: 250px; }
-
-
-/* --- LISTA DE TAREFAS (ABA 1) --- */
-.home-tarefas-list {
-  // Remove borda/sombra, pois já está no .content-card
-  mat-card { border: none; box-shadow: none; }
-  mat-card-header { padding: 8px 8px 8px 0; } // Menos padding
-  mat-card-title { font-size: 1.1rem; font-weight: 500; margin: 0; }
-  button[mat-button] { margin-right: -8px; }
-  mat-card-content { padding: 0 0 16px 0; } // Padding ajustado
-  
-  .spinner-container-tarefas, .empty-message { /* ... (sem mudança) ... */ }
-  .tarefa-item-home { /* ... (sem mudança) ... */ }
-  .view-all-footer { /* ... (sem mudança) ... */ }
-}
-
-/* --- RESPONSIVIDADE MOBILE --- */
-@media (max-width: 900px) { /* ... (sem mudança) ... */ }
-@media (max-width: 768px) { /* ... (sem mudança) ... */ }

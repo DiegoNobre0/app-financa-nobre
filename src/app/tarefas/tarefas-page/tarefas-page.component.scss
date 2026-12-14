@@ -1,112 +1,23 @@
-/* src/app/tarefas/tarefas-page/tarefas-page.component.scss */
+.tarefa-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 
-.tarefas-container {
-  padding: 16px; 
-}
-
-/* Formulário de Adição */
-.form-card {
-  max-width: 600px;
-  margin: 0 auto 32px auto; 
-  // Aplica o estilo de card profissional global
-  background-color: var(--color-surface, #ffffff);
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  padding: 24px;
-
-  mat-card-title {
-    text-align: center;
-    font-weight: 500;
-    margin-bottom: 20px;
-    color: var(--mat-mdc-theme-primary); // Cor primária
-  }
-  form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .full-width { width: 100%; }
-  button mat-icon { margin-right: 8px; }
-  // Estilo para campos (para consistência com login/profile)
-  mat-form-field.mat-mdc-form-field {
-    mat-icon { color: rgba(0, 0, 0, 0.54); }
-  }
-}
-
-/* Listas de Tarefas */
-.list-container {
-  max-width: 800px;
-  margin: 0 auto 32px auto; 
-  // Usa o estilo de card global
-  background-color: var(--color-surface, #ffffff);
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  padding: 16px 24px;
-
-  h2 {
-    font-weight: 500;
-    color: var(--mat-mdc-theme-primary); 
-    border-bottom: 2px solid rgba(0,0,0,0.1);
-    padding-bottom: 8px;
-  }
-}
-
-/* Estilo para cada item da lista (tarefa) */
-.tarefa-item {
-  // Ajusta o layout interno
-  ::ng-deep .mdc-list-item__content {
-    display: flex;
-    align-items: center;
-    padding: 8px 0 !important; // Ajusta padding vertical
-  }
-  
-  // --- ESTILO PARA OS BOTÕES (Pendente/Concluída) ---
-  button[mat-flat-button],
-  button[mat-stroked-button] {
-    margin-right: 16px;
-    min-width: 130px; // Largura mínima
-    font-size: 0.85em; 
-    
-    mat-icon {
-      margin-right: 6px;
-      font-size: 18px; height: 18px; width: 18px;
-    }
-  }
-  // ----------------------------------------------
-
-  // Título da tarefa
-  .mat-mdc-list-item-title {
-    flex-grow: 1; 
+  h3 {
+    margin: 0;
     font-size: 1rem;
-    color: #333;
-  }
-  
-  // Data de Vencimento
-  .vencimento {
-    font-size: 0.85em;
-    color: #777;
-    margin-right: 16px; 
-    text-align: right;
   }
 
-  // Estilo quando concluída
-  &.concluida {
-    .mat-mdc-list-item-title {
-      text-decoration: line-through; 
-      color: #888;
-    }
-    .vencimento { color: #aaa; }
-  }
-
-  // Botão Deletar (último botão)
-  button[mat-icon-button]:last-of-type {
-    color: var(--mat-mdc-theme-warn); // Cor Terracota
+  .form-inputs {
+    margin: 0;
   }
 }
 
-.empty-message {
-  color: #888;
-  font-style: italic;
-  padding: 16px;
-  text-align: center;
+.clean-list {
+  margin: 0 -8px;
+}
+
+.done-row ion-label h3 {
+  text-decoration: line-through;
+  color: var(--app-muted);
 }

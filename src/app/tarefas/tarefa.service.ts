@@ -1,73 +1,55 @@
-// src/app/tarefas/tarefa.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, Subject, of } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+import { Tarefa } from '../core/models';
 
-
-// Interface para o objeto Tarefa (baseado no schema)
-export interface Tarefa {
-  id: string;
-  descricao: string;
-  dataVencimento?: Date | null;
-  concluida: boolean;
-  userId: string;
-}
-
-// Interface para dados de criação (sem ID, userId)
-type CreateTarefaData = Omit<Tarefa, 'id' | 'userId' | 'concluida'>;
-// Interface para dados de atualização
-type UpdateTarefaData = Partial<Pick<Tarefa, 'descricao' | 'dataVencimento' | 'concluida'>>;
-
+export type { Tarefa };
 
 @Injectable({
-  providedIn: 'root' // Disponível globalmente
+  providedIn: 'root',
 })
 export class TarefaService {
+  private readonly apiUrl = environment.apiUrl;
+  private changedSubject = new Subject<void>();
+  public readonly tarefasChanged$ = this.changedSubject.asObservable();
 
-  private apiUrl = 'https://backend-finan-a.vercel.app';
-  // private apiUrl = 'http://localhost:3333';
+  constructor(private http: HttpClient) {}
 
-  constructor(private http: HttpClient) { }
-
-  // GET /tarefas - Busca todas as tarefas do usuário
-  getTarefas(): Observable<Tarefa[]> {
-    return this.http.get<Tarefa[]>(`${this.apiUrl}/tarefas`)
-      .pipe(
-        catchError(this.handleError<Tarefa[]>('getTarefas', []))
-      );
+  public getTarefas(): Observable<Tarefa[]> {
+    return this.http
+      .get<Tarefa[]>(`${this.apiUrl}/tarefas`)
+      .pipe(catchError(() => of([])));
   }
 
-  // POST /tarefas - Cria uma nova tarefa
-  createTarefa(tarefaData: CreateTarefaData): Observable<Tarefa> {
-    return this.http.post<Tarefa>(`${this.apiUrl}/tarefas`, tarefaData)
-      .pipe(
-        catchError(this.handleError<Tarefa>('createTarefa'))
-      );
+  public createTarefa(data: {
+    descricao: string;
+    dataVencimento?: string | null;
+    assignedToUserId?: string | null;
+  }): Observable<Tarefa> {
+    return this.http
+      .post<Tarefa>(`${this.apiUrl}/tarefas`, data)
+      .pipe(tap(() => this.changedSubject.next()));
   }
 
-  // PUT /tarefas/:id - Atualiza uma tarefa (descrição, data, ou status)
-  updateTarefa(id: string, data: UpdateTarefaData): Observable<Tarefa> {
-    return this.http.put<Tarefa>(`${this.apiUrl}/tarefas/${id}`, data)
-      .pipe(
-        catchError(this.handleError<Tarefa>('updateTarefa'))
-      );
+  public updateTarefa(
+    id: string,
+    data: Partial<{
+      descricao: string;
+      dataVencimento: string | null;
+      concluida: boolean;
+      assignedToUserId: string | null;
+    }>
+  ): Observable<Tarefa> {
+    return this.http
+      .put<Tarefa>(`${this.apiUrl}/tarefas/${id}`, data)
+      .pipe(tap(() => this.changedSubject.next()));
   }
 
-  // DELETE /tarefas/:id - Deleta uma tarefa
-  deleteTarefa(id: string): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/tarefas/${id}`)
-      .pipe(
-        catchError(this.handleError<any>('deleteTarefa'))
-      );
-  }
-
-  // Handler de erro genérico
-  private handleError<T>(operation = 'operation', result?: T) {
-    return (error: any): Observable<T> => {
-      console.error(`${operation} falhou: ${error.message}`, error); 
-      // Retorna um resultado vazio para o app continuar funcionando
-      return of(result as T); 
-    };
+  public deleteTarefa(id: string): Observable<{ message: string }> {
+    return this.http
+      .delete<{ message: string }>(`${this.apiUrl}/tarefas/${id}`)
+      .pipe(tap(() => this.changedSubject.next()));
   }
 }

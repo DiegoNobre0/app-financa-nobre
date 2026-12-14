@@ -1,0 +1,89 @@
+.desktop-sidebar {
+  --width: 256px;
+  --background: #ffffff;
+  border-right: 1px solid var(--app-border);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 14px;
+  border-bottom: 1px solid var(--app-border);
+
+  img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+  }
+
+  strong {
+    display: block;
+    font-size: 0.96rem;
+    color: #0f172a;
+  }
+
+  span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--app-muted);
+  }
+}
+
+.sidebar-cta {
+  padding: 14px 16px 6px;
+}
+
+.sidebar-nav {
+  padding: 8px;
+
+  ion-item {
+    --border-radius: 12px;
+    margin-bottom: 4px;
+    font-weight: 500;
+    font-size: 0.92rem;
+  }
+
+  .nav-active {
+    --background: #eff6ff;
+    --color: #0f172a;
+    font-weight: 700;
+
+    ion-icon {
+      color: #0ea5e9;
+    }
+  }
+}
+
+.mobile-tab-bar {
+  border-top: 1px solid var(--app-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@media (min-width: 992px) {
+  .mobile-tab-bar {
+    display: none;
+  }
+}
+
+.quick-add-tab {
+  overflow: visible;
+}
+
+.fab-pill {
+  width: 44px;
+  height: 34px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
+
+  ion-icon {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+}

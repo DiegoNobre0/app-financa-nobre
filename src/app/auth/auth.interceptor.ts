@@ -1,35 +1,36 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import {
-  HttpRequest,
-  HttpHandler,
+  HttpErrorResponse,
   HttpEvent,
-  HttpInterceptor
+  HttpHandler,
+  HttpInterceptor,
+  HttpRequest,
 } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { AuthService } from './auth.service'; // Importa o serviço que já criamos
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { AuthService } from './auth.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-
-  constructor(private authService: AuthService) {}
+  constructor(private injector: Injector) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    
-    // Pega o token do nosso serviço
-    const token = this.authService.getToken();
+    const authService = this.injector.get(AuthService);
+    const token = authService.getToken();
 
-    // Se o token existir, clona a requisição e adiciona o header
-    if (token) {
-      // Clona a requisição para adicionar o novo header
-      const cloned = request.clone({
-        headers: request.headers.set('Authorization', `Bearer ${token}`)
-      });
+    const cloned = token
+      ? request.clone({ headers: request.headers.set('Authorization', `Bearer ${token}`) })
+      : request;
 
-      // Passa a requisição clonada para o próximo handler
-      return next.handle(cloned);
-    }
-
-    // Se não houver token, apenas passa a requisição original
-    return next.handle(request);
+    return next.handle(cloned).pipe(
+      catchError((error: HttpErrorResponse) => {
+        const isAuthEndpoint =
+          request.url.endsWith('/login') || request.url.endsWith('/users');
+        if (error.status === 401 && !isAuthEndpoint) {
+          authService.logout();
+        }
+        return throwError(() => error);
+      })
+    );
   }
 }

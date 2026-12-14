@@ -1,125 +1,238 @@
-<div class="filter-container">
-  <form [formGroup]="filterForm" (ngSubmit)="calcularDashboard()">
-    <mat-form-field appearance="outline">
-      <mat-label>Data Início</mat-label>
-      <input matInput [matDatepicker]="pickerStart" formControlName="startDate">
-      <mat-datepicker-toggle matSuffix [for]="pickerStart"></mat-datepicker-toggle>
-      <mat-datepicker #pickerStart></mat-datepicker>
-    </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label>Data Fim</mat-label>
-      <input matInput [matDatepicker]="pickerEnd" formControlName="endDate">
-      <mat-datepicker-toggle matSuffix [for]="pickerEnd"></mat-datepicker-toggle>
-      <mat-datepicker #pickerEnd></mat-datepicker>
-    </mat-form-field>
-    <button mat-flat-button color="primary" type="submit" [disabled]="isLoading">Filtrar</button>
-  </form>
-</div>
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>{{ familyName }}</ion-title>
+    <app-header-actions slot="end"></app-header-actions>
+  </ion-toolbar>
+</ion-header>
 
-<div class="action-cards">
-  <mat-card class="content-card action-card income" (click)="abrirModalReceita()">
-    <mat-card-header><mat-card-title>Adicionar receita</mat-card-title></mat-card-header>
-    <mat-card-content><div class="icon-background"><mat-icon>add</mat-icon></div></mat-card-content>
-  </mat-card>
-  <mat-card class="content-card action-card expense" (click)="abrirModalDespesa()">
-    <mat-card-header><mat-card-title>Adicionar despesa</mat-card-title></mat-card-header>
-    <mat-card-content><div class="icon-background"><mat-icon>remove</mat-icon></div></mat-card-content>
-  </mat-card>
-</div>
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content pullingText="Puxe para atualizar"></ion-refresher-content>
+  </ion-refresher>
 
-<mat-tab-group animationDuration="0ms">
+  <div class="page-shell">
+    <app-ios-install-banner></app-ios-install-banner>
 
-  <mat-tab label="Resumo do Período">
-    
-    <mat-card class="content-card home-tarefas-list" *ngIf="!isLoading">
-      <mat-card-header>
-        <mat-card-title>Tarefas Pendentes ({{ tarefasPendentesHome.length }})</mat-card-title>
-        <span class="spacer"></span>
-        <button mat-button color="primary" routerLink="/tarefas">Ver Todas</button>
-      </mat-card-header>
-      <mat-card-content>
-        <div *ngIf="isLoadingTarefas" class="spinner-container-tarefas"> <mat-spinner diameter="30"></mat-spinner> </div>
-         <div *ngIf="!isLoadingTarefas">
-           <div *ngIf="tarefasPendentesHome.length === 0" class="empty-message"> Nenhuma tarefa pendente! </div>
-           <div *ngFor="let tarefa of tarefasPendentesHome | slice:0:5" class="tarefa-item-home"> 
-             <button mat-icon-button (click)="toggleConcluida(tarefa)" color="primary" matTooltip="Marcar como concluída"> <mat-icon>radio_button_unchecked</mat-icon> </button>
-             <span class="tarefa-desc">{{ tarefa.descricao }}</span>
-             <span class="tarefa-vencimento" *ngIf="tarefa.dataVencimento" [class.vencido]="tarefa.dataVencimento! < hoje!"> (Vence: {{ tarefa.dataVencimento | date:'dd/MM' }}) </span>
-             <span class="spacer"></span> 
-             <button mat-icon-button (click)="deleteTarefa(tarefa)" matTooltip="Deletar tarefa" class="delete-btn"> <mat-icon>delete_outline</mat-icon> </button>
-           </div>
-           <div *ngIf="tarefasPendentesHome.length > 5" class="view-all-footer"> <a routerLink="/tarefas">Ver todas...</a> </div>
-         </div>
-      </mat-card-content>
-    </mat-card>
+    <div class="month-bar">
+      <ion-button fill="clear" size="small" (click)="changeMonth(-1)" aria-label="Mês anterior">
+        <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+      </ion-button>
+      <h2 class="month-title">{{ selectedMesLabel | titlecase }}</h2>
+      <ion-button fill="clear" size="small" (click)="changeMonth(1)" aria-label="Próximo mês">
+        <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
+      </ion-button>
+    </div>
 
-    <ng-container *ngIf="isLoading; else cardsLoaded">
-      <div class="content-card skeleton-wrapper">
-        <div class="summary-cards">
-          <div class="skeleton-card"></div> <div class="skeleton-card"></div>
-          <div class="skeleton-card"></div> <div class="skeleton-card"></div>
+    <ion-segment
+      [value]="selectedScope"
+      (ionChange)="onScopeChange($event.detail.value)"
+      scrollable="true"
+      class="scope-segment">
+      <ion-segment-button value="ALL">
+        <ion-label>Todos</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="CASA">
+        <ion-label>Casa</ion-label>
+      </ion-segment-button>
+      <ion-segment-button *ngFor="let m of members" [value]="m.id">
+        <ion-label>{{ m.displayName || m.name }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <div class="hero-card">
+      <div class="hero-top">
+        <div>
+          <span class="hero-label">Saldo previsto do mês</span>
+          <h1 class="hero-balance money-val">
+            {{ saldoPrevisto | moneyMask: (privacy.isHidden$ | async) }}
+          </h1>
+          <span class="hero-sub money-val">
+            Realizado até agora: {{ saldoRealizado | moneyMask: (privacy.isHidden$ | async) }}
+          </span>
         </div>
-        <div class="future-cards">
-           <div class="skeleton-card"></div> <div class="skeleton-card"></div>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-metric">
+          <span class="metric-label">Receitas pagas</span>
+          <strong class="money-val income">
+            {{ receitaPaga | moneyMask: (privacy.isHidden$ | async) }}
+          </strong>
         </div>
-        <div class="charts-wrapper">
-          <div class="skeleton-card" style="height: 250px;"></div>
-          <div class="skeleton-card" style="height: 250px;"></div>
-          <div class="skeleton-card" style="height: 250px;"></div>
+        <div class="hero-metric">
+          <span class="metric-label">Despesas pagas</span>
+          <strong class="money-val expense">
+            {{ despesaPaga | moneyMask: (privacy.isHidden$ | async) }}
+          </strong>
+        </div>
+        <div class="hero-metric">
+          <span class="metric-label">A receber</span>
+          <strong class="money-val">
+            {{ contasAReceber | moneyMask: (privacy.isHidden$ | async) }}
+          </strong>
+        </div>
+        <div class="hero-metric">
+          <span class="metric-label">A pagar</span>
+          <strong class="money-val warn">
+            {{ contasAPagar | moneyMask: (privacy.isHidden$ | async) }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <ion-button size="small" color="success" (click)="contaActions.openQuickAdd('INCOME')">
+          <ion-icon slot="start" name="arrow-up-circle-outline"></ion-icon>
+          Receita
+        </ion-button>
+        <ion-button size="small" color="danger" (click)="contaActions.openQuickAdd('EXPENSE')">
+          <ion-icon slot="start" name="arrow-down-circle-outline"></ion-icon>
+          Despesa
+        </ion-button>
+      </div>
+    </div>
+
+    <div class="app-card" *ngIf="isLoading">
+      <ion-skeleton-text [animated]="true" style="width: 45%; height: 18px; margin-bottom: 12px;"></ion-skeleton-text>
+      <ion-skeleton-text [animated]="true" style="width: 100%; height: 56px; margin-bottom: 8px;"></ion-skeleton-text>
+      <ion-skeleton-text [animated]="true" style="width: 100%; height: 56px;"></ion-skeleton-text>
+    </div>
+
+    <ng-container *ngIf="!isLoading">
+      <div class="app-card">
+        <div class="section-header">
+          <h3>Próximos vencimentos</h3>
+          <ion-button fill="clear" size="small" routerLink="/tabs/lancamentos">Ver tudo</ion-button>
+        </div>
+
+        <div class="empty-state" *ngIf="proximosVencimentos.length === 0">
+          <ion-icon name="checkmark-circle-outline" style="color: #10B981;"></ion-icon>
+          <p>Nenhuma conta vencendo nos próximos 7 dias.</p>
+        </div>
+
+        <ion-list lines="full" *ngIf="proximosVencimentos.length > 0" class="clean-list">
+          <ion-item-sliding *ngFor="let conta of proximosVencimentos">
+            <ion-item (click)="contaActions.openEdit(conta)" button="true" detail="false">
+              <div class="cat-bubble" slot="start">{{ getCategoryEmoji(conta.categoria) }}</div>
+              <ion-label>
+                <h3>{{ conta.descricao }}</h3>
+                <p>
+                  <span [class.overdue]="isVencida(conta)">
+                    {{ isVencida(conta) ? 'Vencida' : 'Vence' }}
+                    {{ conta.dataRegistro | date: 'dd/MM' : 'UTC' }}
+                  </span>
+                  •
+                  <span class="member-pill">
+                    <span class="member-dot" [style.background]="getMemberColor(conta)"></span>
+                    {{ getMemberLabel(conta) }}
+                  </span>
+                </p>
+              </ion-label>
+              <div slot="end" class="item-right">
+                <strong class="money-val expense">
+                  {{ conta.valor | moneyMask: (privacy.isHidden$ | async) }}
+                </strong>
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  color="success"
+                  (click)="$event.stopPropagation(); contaActions.togglePagamento(conta)">
+                  Pagar
+                </ion-button>
+              </div>
+            </ion-item>
+
+            <ion-item-options side="end">
+              <ion-item-option color="success" (click)="contaActions.togglePagamento(conta)">
+                <ion-icon slot="icon-only" name="checkmark"></ion-icon>
+              </ion-item-option>
+              <ion-item-option color="danger" (click)="contaActions.confirmAndDelete(conta)">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+        </ion-list>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="app-card">
+          <div class="section-header">
+            <h3>Orçamentos do mês</h3>
+            <ion-button fill="clear" size="small" routerLink="/tabs/planejamento">Gerenciar</ion-button>
+          </div>
+
+          <div class="empty-state" *ngIf="orcamentos.length === 0">
+            <ion-icon name="pie-chart-outline"></ion-icon>
+            <p>Defina limites por categoria para acompanhar os gastos da casa.</p>
+          </div>
+
+          <div class="budget-list" *ngIf="orcamentos.length > 0">
+            <div class="budget-item" *ngFor="let orc of orcamentos | slice: 0:4">
+              <div class="budget-top">
+                <span>{{ getCategoryEmoji(orc.categoria) }} {{ orc.categoria }}</span>
+                <span class="money-val">
+                  {{ orc.gastoTotal | moneyMask: (privacy.isHidden$ | async) }} /
+                  {{ orc.valorLimite | moneyMask: (privacy.isHidden$ | async) }}
+                </span>
+              </div>
+              <ion-progress-bar
+                [value]="orc.percentual / 100"
+                [color]="getOrcamentoColor(orc.status)">
+              </ion-progress-bar>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-card">
+          <div class="section-header">
+            <h3>Tarefas da Casa ({{ tarefasPendentes.length }})</h3>
+            <ion-button fill="clear" size="small" routerLink="/tabs/tarefas">Ver todas</ion-button>
+          </div>
+
+          <div class="empty-state" *ngIf="tarefasPendentes.length === 0">
+            <ion-icon name="checkbox-outline"></ion-icon>
+            <p>Nenhuma tarefa pendente no momento.</p>
+          </div>
+
+          <ion-list lines="none" *ngIf="tarefasPendentes.length > 0" class="clean-list">
+            <ion-item *ngFor="let tarefa of tarefasPendentes | slice: 0:4">
+              <ion-button
+                slot="start"
+                fill="clear"
+                size="small"
+                (click)="toggleTarefa(tarefa)"
+                aria-label="Concluir tarefa">
+                <ion-icon slot="icon-only" name="ellipse-outline"></ion-icon>
+              </ion-button>
+              <ion-label>
+                <h3>{{ tarefa.descricao }}</h3>
+                <p *ngIf="tarefa.dataVencimento">
+                  Até {{ tarefa.dataVencimento | date: 'dd/MM' : 'UTC' }}
+                </p>
+              </ion-label>
+            </ion-item>
+          </ion-list>
+        </div>
+      </div>
+
+      <div class="two-col-grid" *ngIf="!(privacy.isHidden$ | async)">
+        <div class="app-card chart-card">
+          <div class="section-header">
+            <h3>Despesas por categoria</h3>
+          </div>
+          <div class="chart-box">
+            <canvas baseChart [data]="pieChartData" [type]="'doughnut'" [options]="pieChartOptions"></canvas>
+          </div>
+        </div>
+
+        <div class="app-card chart-card">
+          <div class="section-header">
+            <h3>Evolução do saldo</h3>
+          </div>
+          <div class="chart-box">
+            <canvas baseChart [data]="lineChartData" [type]="'line'" [options]="lineChartOptions"></canvas>
+          </div>
         </div>
       </div>
     </ng-container>
-
-    <ng-template #cardsLoaded>
-      <mat-card class="content-card">
-        <div class="summary-cards">
-          <mat-card class="card-receita"> <mat-card-header> <mat-icon class="summary-icon">trending_up</mat-icon> <mat-card-title>Receita (Período)</mat-card-title> </mat-card-header> <mat-card-content><h2>{{ receitaMensal | currency:'BRL' }}</h2></mat-card-content> </mat-card>
-          <mat-card class="card-despesa"> <mat-card-header> <mat-icon class="summary-icon">trending_down</mat-icon> <mat-card-title>Despesa (Período)</mat-card-title> </mat-card-header> <mat-card-content><h2>{{ despesaMensal | currency:'BRL' }}</h2></mat-card-content> </mat-card>
-          <mat-card class="card-a-pagar"> <mat-card-header> <mat-icon class="summary-icon">arrow_downward</mat-icon> <mat-card-title>A pagar (Período)</mat-card-title> </mat-card-header> <mat-card-content><h2>{{ contasAPagar | currency:'BRL' }}</h2></mat-card-content> </mat-card>
-          <mat-card class="card-a-receber"> <mat-card-header> <mat-icon class="summary-icon">arrow_upward</mat-icon> <mat-card-title>A receber (Período)</mat-card-title> </mat-card-header> <mat-card-content><h2>{{ contasAReceber | currency:'BRL' }}</h2></mat-card-content> </mat-card>
-        </div>
-        <div class="future-cards">
-          <mat-card class="card-a-receber"> <mat-card-header> <mat-icon class="summary-icon">arrow_upward</mat-icon> <mat-card-title>A Receber (Próx. Mês)</mat-card-title> </mat-card-header> <mat-card-content><h2>{{ recebimentoProximoMes | currency:'BRL' }}</h2></mat-card-content> </mat-card>
-          <mat-card class="card-a-pagar"> <mat-card-header> <mat-icon class="summary-icon">arrow_downward</mat-icon> <mat-card-title>A Pagar (Próx. Mês)</mat-card-title> </mat-card-header> <mat-card-content><h2>{{ custoProximoMes | currency:'BRL' }}</h2></mat-card-content> </mat-card>
-        </div>
-      </mat-card>
-      
-      <mat-card class="content-card">
-         <div class="charts-wrapper">
-            <div class="chart-container"> <mat-card-header><mat-card-title>Despesas Pagas por Categoria (Período)</mat-card-title></mat-card-header> <mat-card-content> <canvas baseChart [data]="pieChartData" [type]="'doughnut'" [options]="pieChartOptions"></canvas> </mat-card-content> </div>
-            <div class="chart-container"> <mat-card-header><mat-card-title>Receitas vs Despesas (Período)</mat-card-title></mat-card-header> <mat-card-content> <canvas baseChart [data]="barChartData" [type]="'bar'" [options]="barChartOptions"></canvas> </mat-card-content> </div>
-            <div class="chart-container"> <mat-card-header><mat-card-title>Evolução do Saldo (Período)</mat-card-title></mat-card-header> <mat-card-content> <canvas baseChart [data]="lineChartData" [type]="'line'" [options]="lineChartOptions"></canvas> </mat-card-content> </div>
-         </div>
-      </mat-card>
-    </ng-template>
-  </mat-tab>
-
-  <mat-tab label="Contas do Período">
-    <mat-card class="content-card">
-      <div class="lists-container">
-        <div class="list-section"> <h3>A Pagar ({{ contasAPagarNoPeriodo.length }})</h3> <div *ngIf="contasAPagarNoPeriodo.length === 0">Nenhuma conta a pagar.</div> <div *ngFor="let conta of contasAPagarNoPeriodo" class="list-item"> <span class="item-desc">{{ conta.descricao }}</span> <span class="item-valor despesa">{{ conta.valor | currency:'BRL' }}</span> </div> </div>
-         <div class="list-section"> <h3>A Receber ({{ contasAReceberNoPeriodo.length }})</h3> <div *ngIf="contasAReceberNoPeriodo.length === 0">Nenhuma conta a receber.</div> <div *ngFor="let conta of contasAReceberNoPeriodo" class="list-item"> <span class="item-desc">{{ conta.descricao }}</span> <span class="item-valor receita">{{ conta.valor | currency:'BRL' }}</span> </div> </div>
-         <div class="list-section"> <h3>Pagos/Recebidos ({{ contasPagasNoPeriodo.length }})</h3> <div *ngIf="contasPagasNoPeriodo.length === 0">Nenhum registro.</div> <div *ngFor="let conta of contasPagasNoPeriodo" class="list-item"> <span class="item-desc">{{ conta.descricao }}</span> <span class="item-valor" [class.receita]="conta.tipoCadastro === 'INCOME'" [class.despesa]="conta.tipoCadastro === 'EXPENSE'"> {{ conta.valor | currency:'BRL' }} </span> </div> </div>
-      </div>
-    </mat-card>
-  </mat-tab>
-
-  <mat-tab label="Histórico (Tabela)">
-    <mat-card class="content-card" [class.mat-elevation-z0]="true"> <div class="table-container">
-        <table mat-table [dataSource]="dataSource" matSort>
-          <ng-container matColumnDef="dataRegistro"><th mat-header-cell *matHeaderCellDef mat-sort-header> Data </th><td mat-cell *matCellDef="let conta"> {{ conta.dataRegistro | date:'dd/MM/yyyy' }} </td></ng-container>
-           <ng-container matColumnDef="descricao"><th mat-header-cell *matHeaderCellDef mat-sort-header> Descrição </th><td mat-cell *matCellDef="let conta"> {{ conta.descricao }} </td></ng-container>
-           <ng-container matColumnDef="valor"><th mat-header-cell *matHeaderCellDef mat-sort-header> Valor </th><td mat-cell *matCellDef="let conta" [class.receita]="conta.tipoCadastro === 'INCOME'" [class.despesa]="conta.tipoCadastro === 'EXPENSE'"> {{ conta.valor | currency:'BRL' }} </td></ng-container>
-           <ng-container matColumnDef="categoria"><th mat-header-cell *matHeaderCellDef mat-sort-header> Categoria </th><td mat-cell *matCellDef="let conta"> {{ conta.categoria }} </td></ng-container>
-           <ng-container matColumnDef="pagamento"><th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th><td mat-cell *matCellDef="let conta"><button mat-flat-button [color]="conta.pagamento ? 'accent' : 'warn'" (click)="togglePagamentoConta(conta)" [disabled]="isLoading"> {{ conta.pagamento ? 'Pago' : 'Pendente' }} </button></td></ng-container>
-           <ng-container matColumnDef="acoes"><th mat-header-cell *matHeaderCellDef> Ações </th><td mat-cell *matCellDef="let conta"><button mat-icon-button (click)="editarConta(conta)" [disabled]="isLoading"><mat-icon>edit</mat-icon></button><button mat-icon-button (click)="deletarConta(conta)" [disabled]="isLoading"><mat-icon>delete</mat-icon></button></td></ng-container>
-           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-           <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-           <tr class="mat-row" *matNoDataRow><td class="mat-cell" [attr.colspan]="displayedColumns.length">Nenhum dado encontrado.</td></tr>
-        </table>
-        <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons aria-label="Selecione a página"></mat-paginator>
-      </div>
-    </mat-card>
-  </mat-tab>
-
-</mat-tab-group>
+  </div>
+</ion-content>

@@ -1,75 +1,92 @@
-// src/app/user.service.ts
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject, of } from 'rxjs';
-import { catchError, tap, shareReplay } from 'rxjs/operators';
-// 1. GARANTA QUE O AuthService NÃO está sendo importado aqui
-// import { AuthService } from './auth/auth.service'; // <--- REMOVA ESTA LINHA
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { catchError, shareReplay, tap } from 'rxjs/operators';
+import { environment } from '../environments/environment';
+import { FamilyInfo, UserProfile } from './core/models';
 
-// Interface para os dados do usuário
-export interface UserProfile {
-  id: string;
-  name: string;
-  email: string;
-  notificationEmails?: string[]; // (Já deve estar plural/array)
-}
+export type { UserProfile };
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UserService {
-  private apiUrl = 'https://backend-finan-a.vercel.app';
-  // private apiUrl = 'http://localhost:3333';
+  private readonly apiUrl = environment.apiUrl;
   private currentUserSubject = new BehaviorSubject<UserProfile | null>(null);
-  public currentUser$ = this.currentUserSubject.asObservable();
+  public readonly currentUser$ = this.currentUserSubject.asObservable();
   private userCache$: Observable<UserProfile | null> | null = null;
 
-  // --- 2. CORREÇÃO NO CONSTRUCTOR ---
-  // Remova 'private authService: AuthService' daqui
-  constructor(private http: HttpClient) {
-    // A lógica 'if (this.authService.isLoggedIn())' também deve ser removida daqui
-    console.log('UserService instanciado.'); // Log para debug
+  constructor(private http: HttpClient) {}
+
+  public setUser(user: UserProfile): void {
+    this.currentUserSubject.next(user);
+    this.userCache$ = of(user).pipe(shareReplay(1));
   }
 
-  // Método para buscar o perfil (chamado pelo AuthService)
-  fetchUserProfile(): Observable<UserProfile | null> {
-    if (!this.userCache$) {
-        console.log('Cache de usuário vazio, buscando na API (/users/me)...');
-        this.userCache$ = this.http.get<UserProfile>(`${this.apiUrl}/users/me`).pipe(
-            tap(user => {
-                console.log('Usuário recebido da API:', user);
-                this.currentUserSubject.next(user);
-            }),
-            shareReplay(1),
-            catchError(error => {
-                console.error("Erro ao buscar perfil:", error);
-                this.clearUser(); 
-                return of(null);
-            })
-        );
+  public get currentUserSnapshot(): UserProfile | null {
+    return this.currentUserSubject.value;
+  }
+
+  public fetchUserProfile(forceRefresh = false): Observable<UserProfile | null> {
+    if (!this.userCache$ || forceRefresh) {
+      this.userCache$ = this.http.get<UserProfile>(`${this.apiUrl}/users/me`).pipe(
+        tap((user) => this.currentUserSubject.next(user)),
+        shareReplay(1),
+        catchError(() => {
+          this.clearUser();
+          return of(null);
+        })
+      );
     }
     return this.userCache$;
   }
 
-  // Método para atualizar o perfil
-  updateUserProfile(data: Partial<UserProfile>): Observable<UserProfile> {
+  public updateUserProfile(data: {
+    displayName?: string;
+    avatarColor?: string;
+    notifyPartnerActivity?: boolean;
+  }): Observable<UserProfile> {
     return this.http.put<UserProfile>(`${this.apiUrl}/users/me`, data).pipe(
-      tap(updatedUser => {
-        this.currentUserSubject.next(updatedUser);
-        this.userCache$ = of(updatedUser).pipe(shareReplay(1));
-      }),
-      catchError(error => {
-        console.error("Erro ao atualizar perfil:", error);
-        throw error;
+      tap((updatedUser) => this.setUser(updatedUser))
+    );
+  }
+
+  public getFamily(): Observable<FamilyInfo> {
+    return this.http.get<FamilyInfo>(`${this.apiUrl}/family`);
+  }
+
+  public updateFamilyName(name: string): Observable<FamilyInfo> {
+    return this.http.patch<FamilyInfo>(`${this.apiUrl}/family`, { name }).pipe(
+      tap((fam) => {
+        const curr = this.currentUserSubject.value;
+        if (curr) {
+          this.setUser({ ...curr, family: fam });
+        }
       })
     );
   }
 
-  // Limpa o cache (chamado pelo AuthService)
+  public regenerateInviteCode(): Observable<{ id: string; name: string; inviteCode: string }> {
+    return this.http
+      .post<{ id: string; name: string; inviteCode: string }>(
+        `${this.apiUrl}/family/regenerate-invite`,
+        {}
+      )
+      .pipe(
+        tap((updated) => {
+          const curr = this.currentUserSubject.value;
+          if (curr?.family) {
+            this.setUser({
+              ...curr,
+              family: { ...curr.family, inviteCode: updated.inviteCode },
+            });
+          }
+        })
+      );
+  }
+
   public clearUser(): void {
     this.currentUserSubject.next(null);
     this.userCache$ = null;
-    console.log('Cache de usuário limpo.');
   }
 }

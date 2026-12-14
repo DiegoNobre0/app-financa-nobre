@@ -1,0 +1,115 @@
+.month-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-input {
+  --background: #ffffff;
+  --border-radius: 14px;
+  --box-shadow: none;
+  padding: 0 0 8px;
+}
+
+.chips-scroll {
+  display: flex;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 10px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  ion-chip {
+    flex-shrink: 0;
+    margin: 0;
+  }
+}
+
+.scope-seg {
+  margin-bottom: 12px;
+}
+
+.totals-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+  padding: 12px;
+
+  span {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--app-muted);
+    margin-bottom: 2px;
+  }
+
+  strong {
+    font-size: 0.9rem;
+  }
+
+  strong.income {
+    color: #10b981;
+  }
+
+  strong.expense {
+    color: #ef4444;
+  }
+}
+
+.clean-list {
+  margin: 0 -8px;
+}
+
+.cat-bubble {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--app-surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+.tags-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.item-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+
+  strong {
+    font-size: 0.9rem;
+  }
+
+  strong.income {
+    color: #10b981;
+  }
+
+  strong.expense {
+    color: #ef4444;
+  }
+}
+
+.status-pill {
+  cursor: pointer;
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+}

@@ -1,88 +1,151 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http'; // 1. Importe o HttpClient
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, of } from 'rxjs'; // 2. Importe Observable
-import { catchError, map, tap } from 'rxjs/operators'; // 3. Importe operadores
-import { UserService } from '../user.service'; // 1. Importe o UserService
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+import { UserProfile } from '../core/models';
+import { UserService } from '../user.service';
+
+export interface RegisterPayload {
+  name: string;
+  email: string;
+  password: string;
+  displayName?: string;
+  familyName?: string;
+  inviteCode?: string;
+}
+
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
+  private readonly apiUrl = environment.apiUrl;
+  private readonly tokenKey = 'financa_token';
+  private readonly rememberKey = 'financa_remember_me';
 
-  private apiUrl = 'https://backend-finan-a.vercel.app';
-  //private apiUrl = 'http://localhost:3333';
-  private tokenKey = 'financa_token';
-
-  // 4. Injete o HttpClient
   constructor(
     private router: Router,
     private http: HttpClient,
     private userService: UserService
-  ) { }
+  ) {}
 
-  // --- MÉTODOS DE API (Agora retornam Observable) ---
-
-  login(name: string, password: string): Observable<boolean> {
-    return this.http.post<any>(`${this.apiUrl}/login`, { name, password })
+  public login(identifier: string, password: string, rememberMe = true): Observable<boolean> {
+    return this.http
+      .post<{ token: string; user: UserProfile }>(`${this.apiUrl}/login`, {
+        identifier,
+        password,
+        rememberMe,
+      })
       .pipe(
-        map(response => {
-          if (response && response.token) {
-            this.saveToken(response.token);
-            return true;
-          }
-          return false;
-        }),
-        // 3. ADICIONE O 'tap' PARA BUSCAR O USUÁRIO APÓS LOGIN
-        tap(success => {
-          if (success) {
-            // Se o login teve sucesso, "prepara" o cache do UserService
-            this.userService.fetchUserProfile().subscribe();
+        tap((response) => {
+          if (response?.token) {
+            this.saveToken(response.token, rememberMe);
+            if (response.user) {
+              this.userService.setUser(response.user);
+            } else {
+              this.userService.fetchUserProfile().subscribe();
+            }
           }
         }),
-        catchError(error => {
-          console.error('Erro no login:', error);
-          return of(false);
-        })
+        map((response) => Boolean(response?.token)),
+        catchError((err) => (err?.status === 0 ? throwError(() => err) : of(false)))
       );
   }
 
-  register(name: string, email: string, password: string, email2?: string | null): Observable<boolean> {
-    // Monta o payload, incluindo o email secundário se ele existir
-    const payload: any = {
-      name: name,
-      email: email,
-      password: password
-    };
-    if (email2) {
-      payload.initialNotificationEmail = email2; // Nome do campo esperado pelo backend
-    }
-
-    return this.http.post<any>(`${this.apiUrl}/users`, payload)
-      .pipe(
-        map(() => true),
-        catchError(error => {
-          console.error('Erro no registro:', error);
-          // Poderíamos extrair a mensagem de erro específica do backend aqui
-          return of(false);
-        })
-      );
+  public register(payload: RegisterPayload): Observable<UserProfile> {
+    return this.http.post<UserProfile>(`${this.apiUrl}/users`, payload);
   }
 
-  // --- MÉTODOS DE GERENCIAMENTO DO TOKEN (Continuam iguais) ---
-  private saveToken(token: string): void {
-    localStorage.setItem(this.tokenKey, token);
+  public forgotPassword(email: string): Observable<{ message: string; delivered: boolean }> {
+    return this.http.post<{ message: string; delivered: boolean }>(
+      `${this.apiUrl}/auth/forgot-password`,
+      { email }
+    );
   }
-  getToken(): string | null {
-    return localStorage.getItem(this.tokenKey);
+
+  public resetPassword(payload: {
+    email: string;
+    code: string;
+    newPassword: string;
+  }): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/auth/reset-password`, payload);
   }
-  isLoggedIn(): boolean {
+
+  public changePassword(payload: {
+    currentPassword: string;
+    newPassword: string;
+  }): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/auth/change-password`, payload);
+  }
+
+  public refreshSessionIfNeeded(): void {
     const token = this.getToken();
-    return !!token;
+    if (!token) return;
+
+    const expMs = this.decodeExpMs(token);
+    if (!expMs || expMs <= Date.now()) return;
+
+    const shouldRemember = localStorage.getItem(this.rememberKey) !== 'false';
+    if (!shouldRemember) return;
+
+    const refreshWindowMs = 150 * 24 * 60 * 60 * 1000;
+    if (expMs - Date.now() < refreshWindowMs) {
+      this.http
+        .post<{ token: string; user: UserProfile }>(`${this.apiUrl}/auth/refresh`, {})
+        .pipe(catchError(() => of(null)))
+        .subscribe((res) => {
+          if (res?.token) {
+            this.saveToken(res.token, true);
+            if (res.user) this.userService.setUser(res.user);
+          }
+        });
+    }
   }
- logout(): void {
+
+  private saveToken(token: string, rememberMe: boolean): void {
     localStorage.removeItem(this.tokenKey);
-    // 4. LIMPA O CACHE DO USUÁRIO no logout
-    this.userService.clearUser(); 
-    this.router.navigate(['/auth/login']); // Navega DEPOIS de limpar
+    sessionStorage.removeItem(this.tokenKey);
+    localStorage.setItem(this.rememberKey, String(rememberMe));
+    if (rememberMe) {
+      localStorage.setItem(this.tokenKey, token);
+    } else {
+      sessionStorage.setItem(this.tokenKey, token);
+    }
+  }
+
+  public getToken(): string | null {
+    return localStorage.getItem(this.tokenKey) ?? sessionStorage.getItem(this.tokenKey);
+  }
+
+  public isLoggedIn(): boolean {
+    const token = this.getToken();
+    if (!token) return false;
+    const expMs = this.decodeExpMs(token);
+    if (expMs && expMs <= Date.now()) {
+      localStorage.removeItem(this.tokenKey);
+      sessionStorage.removeItem(this.tokenKey);
+      return false;
+    }
+    return true;
+  }
+
+  public logout(): void {
+    localStorage.removeItem(this.tokenKey);
+    sessionStorage.removeItem(this.tokenKey);
+    this.userService.clearUser();
+    void this.router.navigate(['/auth/login']);
+  }
+
+  private decodeExpMs(token: string): number | null {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) return null;
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64));
+      return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+    } catch {
+      return null;
+    }
   }
 }
